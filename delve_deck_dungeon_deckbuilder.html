@@ -1,0 +1,2540 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delve & Deck — Dark-Fantasy Dungeon Deckbuilder</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tone.js for procedural tabletop & combat audio -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <!-- Fonts: Cinzel (fantasy serif) & Inter (crisp UI sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Cinzel', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: {
+              950: '#07090e',
+              900: '#0d111a',
+              800: '#141a26',
+              700: '#1d2536',
+              600: '#2a3449',
+            },
+            gold: {
+              300: '#f5d78e',
+              400: '#e8b954',
+              500: '#c99632',
+              600: '#9e701d',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background: radial-gradient(circle at 50% 0%, #191f30 0%, #090c12 65%, #05070b 100%);
+      color: #e6e9f0;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0d111a; }
+    ::-webkit-scrollbar-thumb { background: #2c364d; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475575; }
+
+    /* Card Frame Styling */
+    .game-card {
+      transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+      position: relative;
+      user-select: none;
+    }
+    .hand-card:hover:not(.card-unplayable) {
+      transform: translateY(-10px) scale(1.03);
+      z-index: 25;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.65), 0 0 18px rgba(232, 185, 84, 0.28);
+    }
+    .store-card:hover:not(.card-disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5), 0 0 12px rgba(232, 185, 84, 0.22);
+    }
+
+    /* Symbol Borders & Accents */
+    .sym-shield { border-color: #3b82f6; background: linear-gradient(160deg, #122038 0%, #0d1422 100%); }
+    .sym-dagger { border-color: #10b981; background: linear-gradient(160deg, #0f2922 0%, #0b1615 100%); }
+    .sym-sun    { border-color: #f59e0b; background: linear-gradient(160deg, #2d210d 0%, #17120a 100%); }
+    .sym-star   { border-color: #a855f7; background: linear-gradient(160deg, #241436 0%, #130d1d 100%); }
+    .sym-neutral{ border-color: #64748b; background: linear-gradient(160deg, #1b2230 0%, #10141e 100%); }
+    .sym-wound  { border-color: #991b1b; background: linear-gradient(160deg, #2f0e12 0%, #17080a 100%); }
+    .sym-wild   {
+      border-color: #f43f5e;
+      background: linear-gradient(145deg, #2e1226 0%, #1b122b 45%, #2b1d0e 100%);
+      box-shadow: 0 0 14px rgba(244, 63, 94, 0.28), inset 0 0 12px rgba(245, 158, 11, 0.16);
+    }
+
+    /* Dungeon Tile Animations */
+    .dungeon-tile {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .tile-hidden {
+      background: repeating-linear-gradient(
+        135deg,
+        #131926,
+        #131926 8px,
+        #171f2f 8px,
+        #171f2f 16px
+      );
+    }
+    .tile-movable {
+      border-color: #e8b954 !important;
+      box-shadow: 0 0 14px rgba(232, 185, 84, 0.45), inset 0 0 10px rgba(232, 185, 84, 0.18);
+      cursor: pointer;
+    }
+    .tile-movable:hover {
+      transform: scale(1.04);
+      z-index: 10;
+    }
+    .tile-ranged-target {
+      border-color: #c084fc !important;
+      box-shadow: 0 0 15px rgba(192, 132, 252, 0.55);
+      cursor: crosshair;
+    }
+    .tile-selected {
+      outline: 2px solid #f5d78e;
+      outline-offset: 2px;
+      z-index: 12;
+    }
+
+    @keyframes flipReveal {
+      0%   { transform: rotateY(90deg) scale(0.92); opacity: 0.4; }
+      100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+    }
+    .anim-flip { animation: flipReveal 0.32s ease-out; }
+
+    @keyframes shakeHit {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+    .anim-hit { animation: shakeHit 0.3s ease-in-out; }
+
+    @keyframes comboPulse {
+      0%, 100% { box-shadow: 0 0 8px rgba(245, 215, 142, 0.4); }
+      50% { box-shadow: 0 0 20px rgba(245, 215, 142, 0.9); }
+    }
+    .combo-ready-glow { animation: comboPulse 1.6s infinite; }
+
+    .fantasy-btn {
+      background: linear-gradient(180deg, #d8a53d 0%, #9b6c1b 100%);
+      border: 1px solid #f5d78e;
+      color: #0e0b05;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: all 0.15s ease;
+    }
+    .fantasy-btn:hover:not(:disabled) {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+    .fantasy-btn:active:not(:disabled) {
+      transform: translateY(0px);
+    }
+    .fantasy-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      filter: grayscale(0.6);
+    }
+
+    .fantasy-btn-secondary {
+      background: linear-gradient(180deg, #242e42 0%, #161d2b 100%);
+      border: 1px solid #3c4a66;
+      color: #e6e9f0;
+      transition: all 0.15s ease;
+    }
+    .fantasy-btn-secondary:hover:not(:disabled) {
+      border-color: #e8b954;
+      color: #f5d78e;
+    }
+    .fantasy-btn-secondary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-gold-500/30 selection:text-gold-300">
+
+  <!-- ===================================================================== -->
+  <!-- SETUP SCREEN                                                          -->
+  <!-- ===================================================================== -->
+  <div id="setup-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-4xl bg-obsidian-900/95 border border-gold-500/40 rounded-2xl shadow-2xl p-6 sm:p-8 backdrop-blur-md">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-obsidian-700 pb-5 mb-6">
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-gold-400 font-semibold mb-1">
+            <span>⚔️</span> Dark-Fantasy Dungeon Deckbuilder
+          </div>
+          <h1 class="font-serif text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-amber-200 to-gold-500 tracking-wide">
+            DELVE &amp; DECK
+          </h1>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openRulesModal()" class="fantasy-btn-secondary px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2">
+            <span>📜</span> How to Play
+          </button>
+          <button onclick="toggleMute()" id="setup-mute-btn" class="fantasy-btn-secondary px-3 py-2 rounded-xl text-sm" title="Toggle Sound">
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- Player Count Selector -->
+      <div class="mb-6">
+        <label class="block text-xs uppercase tracking-wider text-slate-400 font-semibold mb-2">
+          Party Size (Singleplayer or Local Pass-and-Play)
+        </label>
+        <div class="grid grid-cols-4 gap-2 sm:gap-3" id="player-count-buttons">
+          <button onclick="setPlayerCount(1)" data-count="1" class="count-btn py-2.5 rounded-xl border text-sm font-bold transition">1 Player<span class="hidden sm:inline text-xs font-normal block text-slate-400">Solo Delve</span></button>
+          <button onclick="setPlayerCount(2)" data-count="2" class="count-btn py-2.5 rounded-xl border text-sm font-bold transition">2 Players<span class="hidden sm:inline text-xs font-normal block text-slate-400">Co-op Duo</span></button>
+          <button onclick="setPlayerCount(3)" data-count="3" class="count-btn py-2.5 rounded-xl border text-sm font-bold transition">3 Players<span class="hidden sm:inline text-xs font-normal block text-slate-400">Trio Party</span></button>
+          <button onclick="setPlayerCount(4)" data-count="4" class="count-btn py-2.5 rounded-xl border text-sm font-bold transition">4 Players<span class="hidden sm:inline text-xs font-normal block text-slate-400">Full Squad</span></button>
+        </div>
+      </div>
+
+      <!-- Player Class Selection Rows -->
+      <div id="player-setup-list" class="space-y-4 mb-7"></div>
+
+      <!-- Class Legend -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-7 text-xs">
+        <div class="p-2.5 rounded-xl bg-blue-950/35 border border-blue-500/30">
+          <div class="font-bold text-blue-300 flex items-center gap-1.5">🛡️ Knight <span class="ml-auto text-[11px] text-slate-400">24 HP</span></div>
+          <p class="text-slate-400 mt-1 leading-snug">High Block, armor scaling, shields allies on the same tile.</p>
+        </div>
+        <div class="p-2.5 rounded-xl bg-emerald-950/35 border border-emerald-500/30">
+          <div class="font-bold text-emerald-300 flex items-center gap-1.5">🗡️ Rogue <span class="ml-auto text-[11px] text-slate-400">18 HP</span></div>
+          <p class="text-slate-400 mt-1 leading-snug">Fast draw, Gold bursts, trashing weak cards.</p>
+        </div>
+        <div class="p-2.5 rounded-xl bg-amber-950/35 border border-amber-500/30">
+          <div class="font-bold text-amber-300 flex items-center gap-1.5">☀️ Cleric <span class="ml-auto text-[11px] text-slate-400">20 HP</span></div>
+          <p class="text-slate-400 mt-1 leading-snug">Healing within 1 tile, purging Wounds, party buffs.</p>
+        </div>
+        <div class="p-2.5 rounded-xl bg-purple-950/35 border border-purple-500/30">
+          <div class="font-bold text-purple-300 flex items-center gap-1.5">✨ Mage <span class="ml-auto text-[11px] text-slate-400">16 HP</span></div>
+          <p class="text-slate-400 mt-1 leading-snug">High &amp; Ranged Power, draw engines, arcane bursts.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-obsidian-700">
+        <p class="text-xs text-slate-400">
+          Defeat the Bosses across <span class="text-gold-300 font-semibold">3 Dungeon Floors</span> (Crypt Lich, Obsidian Golem, Abyssal Dragon) to claim victory.
+        </p>
+        <button onclick="startGame()" class="fantasy-btn w-full sm:w-auto px-8 py-3 rounded-xl font-serif text-base tracking-wider uppercase">
+          Enter the Dungeon ⚔️
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN GAME INTERFACE                                                   -->
+  <!-- ===================================================================== -->
+  <div id="game-screen" class="hidden min-h-screen flex flex-col">
+
+    <!-- TOP HUD -->
+    <header class="sticky top-0 z-30 bg-obsidian-950/95 border-b border-gold-500/30 backdrop-blur-md px-3 py-2 shadow-lg">
+      <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+
+        <!-- Left: Floor & Active Player Identity -->
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <div class="px-2.5 py-1 rounded-lg bg-gold-500/15 border border-gold-500/40 text-gold-300 font-serif text-xs sm:text-sm font-bold tracking-wide">
+            FLOOR <span id="hud-floor">1</span>
+          </div>
+
+          <div class="flex items-center gap-2 bg-obsidian-800/90 border border-obsidian-600 rounded-xl px-3 py-1.5">
+            <span id="hud-player-icon" class="text-lg">🛡️</span>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span id="hud-player-name" class="font-bold text-sm text-white">Player 1</span>
+                <span id="hud-player-class" class="text-[11px] px-1.5 py-0.5 rounded bg-obsidian-700 text-slate-300">Knight</span>
+              </div>
+              <!-- HP Bar -->
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <div class="w-24 sm:w-28 h-2 bg-obsidian-950 rounded-full overflow-hidden border border-red-900/60">
+                  <div id="hud-hp-bar" class="h-full bg-gradient-to-r from-red-600 to-rose-400 transition-all duration-300" style="width:100%"></div>
+                </div>
+                <span id="hud-hp-text" class="text-[11px] font-bold text-rose-300">24/24</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Deck / Discard Inspector Buttons -->
+          <div class="flex items-center gap-1.5">
+            <button onclick="openPileModal('deck')" class="px-2.5 py-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-600 text-xs flex items-center gap-1 transition" title="Inspect Draw Deck">
+              <span>🃏</span><span class="hidden sm:inline text-slate-400">Deck</span> <strong id="hud-deck-count" class="text-white">5</strong>
+            </button>
+            <button onclick="openPileModal('discard')" class="px-2.5 py-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-600 text-xs flex items-center gap-1 transition" title="Inspect Discard Pile">
+              <span>♻️</span><span class="hidden sm:inline text-slate-400">Disc</span> <strong id="hud-discard-count" class="text-white">0</strong>
+            </button>
+          </div>
+
+          <!-- Active Symbols In Play -->
+          <div id="hud-symbols" class="flex items-center gap-1 text-xs"></div>
+        </div>
+
+        <!-- Center: Resource Pills -->
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <div class="px-2.5 py-1.5 rounded-xl bg-amber-950/50 border border-amber-500/40 flex items-center gap-1.5 text-xs sm:text-sm font-bold text-amber-300" title="Gold — Buy Store cards or spend 3G to Draw 1">
+            <span>🪙</span><span id="res-gold">0</span><span class="text-[10px] font-normal text-amber-400/80">G</span>
+          </div>
+          <div class="px-2.5 py-1.5 rounded-xl bg-rose-950/50 border border-rose-500/40 flex items-center gap-1.5 text-xs sm:text-sm font-bold text-rose-300" title="Power — Spend to damage enemies">
+            <span>⚔️</span><span id="res-power">0</span><span class="text-[10px] font-normal text-rose-400/80">P</span>
+            <span id="res-ranged-badge" class="hidden ml-1 px-1.5 py-0.5 rounded bg-purple-600/40 border border-purple-400/50 text-[10px] text-purple-200" title="Ranged Power (can hit adjacent revealed enemies)">🎯0</span>
+          </div>
+          <div class="px-2.5 py-1.5 rounded-xl bg-emerald-950/50 border border-emerald-500/40 flex items-center gap-1.5 text-xs sm:text-sm font-bold text-emerald-300" title="Steps — Move to adjacent dungeon tiles">
+            <span>👣</span><span id="res-steps">1</span><span class="text-[10px] font-normal text-emerald-400/80">S</span>
+          </div>
+          <div class="px-2.5 py-1.5 rounded-xl bg-sky-950/50 border border-sky-500/40 flex items-center gap-1.5 text-xs sm:text-sm font-bold text-sky-300" title="Block — Absorbs incoming enemy damage">
+            <span>🛡️</span><span id="res-block">0</span><span class="text-[10px] font-normal text-sky-400/80">B</span>
+          </div>
+        </div>
+
+        <!-- Right: Actions -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button id="btn-draw-gold" onclick="buyDrawCard()" class="fantasy-btn-secondary px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5" title="Spend 3 Gold to draw 1 card">
+            <span>✨</span> Draw <span class="text-amber-300">(3G)</span>
+          </button>
+          <button id="btn-descend" onclick="descendFloor()" class="hidden fantasy-btn px-3 py-1.5 rounded-xl text-xs font-bold animate-pulse">
+            ⬇️ Descend Floor
+          </button>
+          <button id="btn-end-turn" onclick="endTurn()" class="fantasy-btn px-3.5 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
+            End Turn ⏭️
+          </button>
+          <button onclick="openRulesModal()" class="fantasy-btn-secondary px-2.5 py-1.5 rounded-xl text-xs" title="How to Play">📜</button>
+          <button onclick="toggleMute()" id="hud-mute-btn" class="fantasy-btn-secondary px-2.5 py-1.5 rounded-xl text-xs" title="Toggle Sound">🔊</button>
+        </div>
+
+      </div>
+
+      <!-- Multiplayer Party Strip (visible when >1 player) -->
+      <div id="party-strip" class="hidden max-w-[1600px] mx-auto mt-2 pt-2 border-t border-obsidian-800 flex items-center gap-2 overflow-x-auto pb-0.5"></div>
+    </header>
+
+    <!-- MAIN CONTENT WORKSPACE -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+
+      <!-- LEFT / CENTER: 5x5 DUNGEON GRID (7 cols on lg) -->
+      <section class="lg:col-span-7 flex flex-col gap-2">
+        <div class="flex items-center justify-between px-1">
+          <div class="flex items-center gap-2">
+            <h2 class="font-serif text-sm sm:text-base font-bold text-gold-300 tracking-wide">5×5 DUNGEON FLOOR</h2>
+            <span id="dungeon-boss-status" class="text-[11px] px-2 py-0.5 rounded-full bg-obsidian-800 border border-obsidian-600 text-slate-300">
+              Boss Lurks in Rows 4–5
+            </span>
+          </div>
+          <div class="text-[11px] text-slate-400 hidden sm:flex items-center gap-3">
+            <span><span class="inline-block w-2.5 h-2.5 rounded-sm border border-gold-400 mr-1 align-middle"></span>Move (1S)</span>
+            <span><span class="inline-block w-2.5 h-2.5 rounded-sm border border-purple-400 mr-1 align-middle"></span>Ranged Target</span>
+          </div>
+        </div>
+
+        <!-- 5x5 Grid Container -->
+        <div id="dungeon-grid" class="grid grid-cols-5 gap-1.5 sm:gap-2 bg-obsidian-900/80 border border-obsidian-700 rounded-2xl p-2 sm:p-3 shadow-inner">
+          <!-- 25 Tiles Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- RIGHT SIDEBAR: COMBAT/TILE INSPECTOR, STORE, LOG (5 cols on lg) -->
+      <aside class="lg:col-span-5 flex flex-col gap-3">
+
+        <!-- 1. Selected / Current Tile & Combat Panel -->
+        <div id="tile-panel" class="bg-obsidian-900/90 border border-obsidian-700 rounded-2xl p-3 shadow-lg">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Last Enemy Attack Card Callout (shown when an enemy attacks) -->
+        <div id="enemy-attack-callout" class="hidden bg-gradient-to-r from-red-950/90 via-obsidian-900 to-red-950/80 border border-red-500/60 rounded-2xl p-3 shadow-lg">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- 2. Market / Store (5 Cards) -->
+        <div class="bg-obsidian-900/90 border border-gold-500/30 rounded-2xl p-3 shadow-lg">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-serif text-xs sm:text-sm font-bold text-gold-300 tracking-wide flex items-center gap-1.5">
+              <span>🏪</span> DUNGEON STORE
+            </h3>
+            <span class="text-[11px] text-slate-400">Deck: <strong id="store-deck-count" class="text-slate-200">0</strong></span>
+          </div>
+          <div id="store-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-1.5 max-h-[280px] overflow-y-auto pr-0.5">
+            <!-- 5 Store cards -->
+          </div>
+        </div>
+
+        <!-- 3. Combat & Exploration Log -->
+        <div class="bg-obsidian-900/90 border border-obsidian-700 rounded-2xl p-3 shadow-lg">
+          <div class="flex items-center justify-between mb-1.5">
+            <h3 class="font-serif text-xs font-bold text-slate-300 tracking-wider uppercase">📜 Chronicle Log</h3>
+            <span id="turn-counter" class="text-[11px] text-slate-500">Turn 1</span>
+          </div>
+          <div id="combat-log" class="h-32 overflow-y-auto space-y-1 text-xs pr-1 font-mono">
+            <!-- Log entries -->
+          </div>
+        </div>
+
+      </aside>
+    </main>
+
+    <!-- BOTTOM TRAY: PLAYED CARDS STRIP + PLAYER HAND -->
+    <section class="sticky bottom-0 z-20 bg-obsidian-950/95 border-t border-gold-500/35 backdrop-blur-md px-3 py-2.5 shadow-[0_-10px_30px_rgba(0,0,0,0.65)]">
+      <div class="max-w-[1600px] mx-auto">
+
+        <!-- Played This Turn Mini-Strip & Convenience Buttons -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-1.5 overflow-x-auto max-w-full">
+            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold shrink-0">In Play:</span>
+            <div id="played-strip" class="flex items-center gap-1 text-[11px]">
+              <span class="text-slate-600 italic">None yet</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btn-play-coins" onclick="playAllCoins()" class="fantasy-btn-secondary px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1">
+              <span>🪙</span> Play All Coins
+            </button>
+          </div>
+        </div>
+
+        <!-- Player Hand -->
+        <div id="hand-container" class="flex items-stretch gap-2 overflow-x-auto pb-1 pt-2 px-1 min-h-[146px]">
+          <!-- Hand Cards Rendered by JS -->
+        </div>
+
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- GENERIC INTERACTIVE MODAL (Choices, Trash, Discard, Traps, Piles)     -->
+  <!-- ===================================================================== -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="modal-box" class="w-full max-w-xl bg-obsidian-900 border border-gold-500/50 rounded-2xl shadow-2xl overflow-hidden max-h-[88vh] flex flex-col">
+      <div class="px-5 py-3.5 bg-obsidian-800/90 border-b border-obsidian-700 flex items-center justify-between">
+        <h3 id="modal-title" class="font-serif text-base sm:text-lg font-bold text-gold-300">Modal Title</h3>
+        <button id="modal-close-btn" onclick="closeModal()" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto space-y-4 text-sm text-slate-200"></div>
+      <div id="modal-footer" class="px-5 py-3 bg-obsidian-950/70 border-t border-obsidian-800 flex justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION                                                    -->
+  <!-- ===================================================================== -->
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-1.5"></div>
+
+  <!-- ===================================================================== -->
+  <!-- GAME ENGINE & LOGIC                                                   -->
+  <!-- ===================================================================== -->
+  <script>
+    /* =======================================================================
+     * 1. SOUND ENGINE (Procedural Tone.js, safe fallback & mute toggle)
+     * ======================================================================= */
+    const Sound = {
+      muted: false,
+      ready: false,
+      synth: null,
+      metal: null,
+      init() {
+        if (this.ready || this.muted) return;
+        try {
+          if (window.Tone) {
+            Tone.start();
+            this.synth = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.01, decay: 0.14, sustain: 0.05, release: 0.25 }
+            }).toDestination();
+            this.synth.volume.value = -14;
+            this.ready = true;
+          }
+        } catch (e) { /* Ignore audio errors */ }
+      },
+      play(type) {
+        if (this.muted) return;
+        this.init();
+        if (!this.synth) return;
+        try {
+          const now = Tone.now();
+          if (type === 'card')   this.synth.triggerAttackRelease('E4', '16n', now);
+          if (type === 'coin')   this.synth.triggerAttackRelease(['G5', 'B5'], '16n', now);
+          if (type === 'combo')  this.synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '8n', now);
+          if (type === 'step')   this.synth.triggerAttackRelease('C3', '32n', now);
+          if (type === 'hit')    this.synth.triggerAttackRelease(['A2', 'D3'], '16n', now);
+          if (type === 'hurt')   this.synth.triggerAttackRelease(['G2', 'F#2'], '8n', now);
+          if (type === 'buy')    this.synth.triggerAttackRelease(['D5', 'A5'], '16n', now);
+          if (type === 'heal')   this.synth.triggerAttackRelease(['F4', 'A4', 'C5'], '8n', now);
+          if (type === 'victory')this.synth.triggerAttackRelease(['C4', 'E4', 'G4', 'C5', 'E5'], '4n', now);
+        } catch (e) {}
+      }
+    };
+
+    function toggleMute() {
+      Sound.muted = !Sound.muted;
+      const icon = Sound.muted ? '🔇' : '🔊';
+      const b1 = document.getElementById('setup-mute-btn');
+      const b2 = document.getElementById('hud-mute-btn');
+      if (b1) b1.textContent = icon;
+      if (b2) b2.textContent = icon;
+    }
+
+    /* =======================================================================
+     * 2. STATIC DEFINITIONS: CLASSES, SYMBOLS, CARDS, ENEMIES, BOSSES
+     * ======================================================================= */
+    const SYMBOLS = {
+      shield:  { name: 'Shield',  icon: '🛡️', color: 'text-blue-300',    badge: 'bg-blue-900/70 border-blue-400/60 text-blue-200',    cls: 'sym-shield' },
+      dagger:  { name: 'Dagger',  icon: '🗡️', color: 'text-emerald-300', badge: 'bg-emerald-900/70 border-emerald-400/60 text-emerald-200', cls: 'sym-dagger' },
+      sun:     { name: 'Sun',     icon: '☀️', color: 'text-amber-300',   badge: 'bg-amber-900/70 border-amber-400/60 text-amber-200',  cls: 'sym-sun' },
+      star:    { name: 'Star',    icon: '✨', color: 'text-purple-300',  badge: 'bg-purple-900/70 border-purple-400/60 text-purple-200', cls: 'sym-star' },
+      wild:    { name: 'Wild',    icon: '🌟', color: 'text-rose-300',    badge: 'bg-rose-900/70 border-amber-400/80 text-amber-200',   cls: 'sym-wild' },
+      neutral: { name: 'Neutral', icon: '⚙️', color: 'text-slate-300',   badge: 'bg-slate-800 border-slate-500/50 text-slate-300',     cls: 'sym-neutral' },
+      wound:   { name: 'Wound',   icon: '🩸', color: 'text-red-400',     badge: 'bg-red-950 border-red-600/70 text-red-300',           cls: 'sym-wound' }
+    };
+
+    const CLASSES = {
+      knight: {
+        id: 'knight', name: 'Knight', symbol: 'shield', icon: '🛡️', maxHp: 24,
+        color: 'text-blue-300', ring: 'ring-blue-400', tokenBg: 'bg-blue-600',
+        starterCards: ['iron_guard', 'iron_guard', 'shield_bash']
+      },
+      rogue: {
+        id: 'rogue', name: 'Rogue', symbol: 'dagger', icon: '🗡️', maxHp: 18,
+        color: 'text-emerald-300', ring: 'ring-emerald-400', tokenBg: 'bg-emerald-600',
+        starterCards: ['pickpocket', 'pickpocket', 'quickstep']
+      },
+      cleric: {
+        id: 'cleric', name: 'Cleric', symbol: 'sun', icon: '☀️', maxHp: 20,
+        color: 'text-amber-300', ring: 'ring-amber-400', tokenBg: 'bg-amber-600',
+        starterCards: ['mending_light', 'mending_light', 'smite']
+      },
+      mage: {
+        id: 'mage', name: 'Mage', symbol: 'star', icon: '✨', maxHp: 16,
+        color: 'text-purple-300', ring: 'ring-purple-400', tokenBg: 'bg-purple-600',
+        starterCards: ['arcane_spark', 'arcane_spark', 'focus']
+      }
+    };
+
+    // Master Card Library
+    const CARD_DB = {
+      // --- Universal Starters ---
+      copper_coin: {
+        id: 'copper_coin', name: 'Copper Coin', cost: 0, symbol: 'neutral', isBasicCoin: true,
+        baseText: '+1 Gold',
+        base: { gold: 1 }
+      },
+      torch: {
+        id: 'torch', name: 'Torch', cost: 0, symbol: 'neutral',
+        baseText: 'Choose: +1 Power OR +1 Step',
+        base: { choiceTorch: true }
+      },
+      wound: {
+        id: 'wound', name: 'Wound', cost: 0, symbol: 'wound', unplayable: true,
+        baseText: 'Unplayable. Clogs your hand until trashed.'
+      },
+
+      // --- Knight Starters ---
+      iron_guard: {
+        id: 'iron_guard', name: 'Iron Guard', cost: 0, symbol: 'shield',
+        baseText: '+1 Power, +2 Block',
+        base: { power: 1, block: 2 }
+      },
+      shield_bash: {
+        id: 'shield_bash', name: 'Shield Bash', cost: 0, symbol: 'shield',
+        baseText: '+2 Power',
+        base: { power: 2 },
+        combo: { symbol: 'shield', req: 1, text: '+2 Block', effect: { block: 2 } }
+      },
+
+      // --- Rogue Starters ---
+      pickpocket: {
+        id: 'pickpocket', name: 'Pickpocket', cost: 0, symbol: 'dagger',
+        baseText: '+1 Gold, +1 Power',
+        base: { gold: 1, power: 1 }
+      },
+      quickstep: {
+        id: 'quickstep', name: 'Quickstep', cost: 0, symbol: 'dagger',
+        baseText: '+1 Step, Draw 1',
+        base: { steps: 1, draw: 1 },
+        combo: { symbol: 'dagger', req: 1, text: '+1 Gold', effect: { gold: 1 } }
+      },
+
+      // --- Cleric Starters ---
+      mending_light: {
+        id: 'mending_light', name: 'Mending Light', cost: 0, symbol: 'sun',
+        baseText: '+1 Gold, Heal 2',
+        base: { gold: 1, heal: 2 }
+      },
+      smite: {
+        id: 'smite', name: 'Smite', cost: 0, symbol: 'sun',
+        baseText: '+2 Power',
+        base: { power: 2 },
+        combo: { symbol: 'sun', req: 1, text: 'Trash 1 Wound', effect: { trashWound: 1 } }
+      },
+
+      // --- Mage Starters ---
+      arcane_spark: {
+        id: 'arcane_spark', name: 'Arcane Spark', cost: 0, symbol: 'star',
+        baseText: '+2 Power',
+        base: { power: 2 }
+      },
+      focus: {
+        id: 'focus', name: 'Focus', cost: 0, symbol: 'star',
+        baseText: '+1 Gold',
+        base: { gold: 1 },
+        combo: { symbol: 'star', req: 1, text: 'Draw 2, Discard 1', effect: { draw: 2, discard: 1 } }
+      },
+
+      // --- Store: Shield (Knight) ---
+      aegis_wall: {
+        id: 'aegis_wall', name: 'Aegis Wall', cost: 4, symbol: 'shield', copies: 3,
+        baseText: '+5 Block, +1 Power',
+        base: { block: 5, power: 1 },
+        combo: { symbol: 'shield', req: 1, text: 'Allies on tile +3 Block (Solo: +2B)', effect: { allyBlock: 3 } }
+      },
+      vanguard_strike: {
+        id: 'vanguard_strike', name: 'Vanguard Strike', cost: 3, symbol: 'shield', copies: 3,
+        baseText: '+3 Power, +2 Block',
+        base: { power: 3, block: 2 },
+        combo: { symbol: 'shield', req: 1, text: '+1 Step', effect: { steps: 1 } }
+      },
+      bastion_mastery: {
+        id: 'bastion_mastery', name: 'Bastion Mastery', cost: 6, symbol: 'shield', copies: 2,
+        baseText: '+4 Power, +6 Block',
+        base: { power: 4, block: 6 },
+        combo: { symbol: 'shield', req: 2, text: 'Draw 2', effect: { draw: 2 } }
+      },
+
+      // --- Store: Dagger (Rogue) ---
+      shadowstep: {
+        id: 'shadowstep', name: 'Shadowstep', cost: 3, symbol: 'dagger', copies: 3,
+        baseText: '+2 Steps, Draw 1',
+        base: { steps: 2, draw: 1 },
+        combo: { symbol: 'dagger', req: 1, text: 'Trash 1 card', effect: { trashAny: 1 } }
+      },
+      cutthroat: {
+        id: 'cutthroat', name: 'Cutthroat', cost: 4, symbol: 'dagger', copies: 3,
+        baseText: '+3 Power, +2 Gold',
+        base: { power: 3, gold: 2 },
+        combo: { symbol: 'dagger', req: 1, text: '+2 Power', effect: { power: 2 } }
+      },
+      master_assassin: {
+        id: 'master_assassin', name: 'Master Assassin', cost: 6, symbol: 'dagger', copies: 2,
+        baseText: '+4 Power, Draw 2',
+        base: { power: 4, draw: 2 },
+        combo: { symbol: 'dagger', req: 2, text: '+4 Power, +2 Gold', effect: { power: 4, gold: 2 } }
+      },
+
+      // --- Store: Sun (Cleric) ---
+      radiant_ward: {
+        id: 'radiant_ward', name: 'Radiant Ward', cost: 3, symbol: 'sun', copies: 3,
+        baseText: '+2 Gold, +3 Block, Heal 2',
+        base: { gold: 2, block: 3, heal: 2 },
+        combo: { symbol: 'sun', req: 1, text: 'Trash 1 Wound', effect: { trashWound: 1 } }
+      },
+      dawnbringer: {
+        id: 'dawnbringer', name: 'Dawnbringer', cost: 4, symbol: 'sun', copies: 3,
+        baseText: '+3 Power, Heal 3',
+        base: { power: 3, heal: 3 },
+        combo: { symbol: 'sun', req: 1, text: '+2 Power', effect: { power: 2 } }
+      },
+      solar_flare: {
+        id: 'solar_flare', name: 'Solar Flare', cost: 5, symbol: 'sun', copies: 2,
+        baseText: '+3 Power, Heal 2',
+        base: { power: 3, heal: 2 },
+        combo: { symbol: 'sun', req: 2, text: 'All players draw 1', effect: { allDraw: 1 } }
+      },
+
+      // --- Store: Star (Mage) ---
+      arcane_bolt: {
+        id: 'arcane_bolt', name: 'Arcane Bolt', cost: 3, symbol: 'star', copies: 3,
+        baseText: '+3 Power (Ranged)',
+        base: { rangedPower: 3 },
+        combo: { symbol: 'star', req: 1, text: '+2 Power (Ranged)', effect: { rangedPower: 2 } }
+      },
+      mana_surge: {
+        id: 'mana_surge', name: 'Mana Surge', cost: 5, symbol: 'star', copies: 2,
+        baseText: '+2 Gold, +2 Power',
+        base: { gold: 2, power: 2 },
+        combo: { symbol: 'star', req: 1, text: 'Draw 2', effect: { draw: 2 } }
+      },
+      meteor_storm: {
+        id: 'meteor_storm', name: 'Meteor Storm', cost: 6, symbol: 'star', copies: 2,
+        baseText: '+6 Power (Ranged)',
+        base: { rangedPower: 6 },
+        combo: { symbol: 'star', req: 2, text: 'Draw 2, +3 Power (Ranged)', effect: { draw: 2, rangedPower: 3 } }
+      },
+
+      // --- Store: Neutral ---
+      merchants_pack: {
+        id: 'merchants_pack', name: "Merchant's Pack", cost: 2, symbol: 'neutral', copies: 3,
+        baseText: '+2 Gold, +1 Step',
+        base: { gold: 2, steps: 1 }
+      },
+      dungeon_map: {
+        id: 'dungeon_map', name: 'Dungeon Map', cost: 3, symbol: 'neutral', copies: 3,
+        baseText: '+2 Steps, Draw 1',
+        base: { steps: 2, draw: 1 }
+      },
+
+      // --- Boss Treasures (Wild Symbol!) ---
+      dragonheart: {
+        id: 'dragonheart', name: 'Dragonheart', cost: 0, symbol: 'wild', isTreasure: true,
+        baseText: '+3 Gold, +3 Power, Draw 1 • Wild Symbol',
+        base: { gold: 3, power: 3, draw: 1 }
+      },
+      crown_of_the_abyss: {
+        id: 'crown_of_the_abyss', name: 'Crown of the Abyss', cost: 0, symbol: 'wild', isTreasure: true,
+        baseText: '+2 Gold, +4 Power, +4 Block • Wild Symbol',
+        base: { gold: 2, power: 4, block: 4 }
+      },
+      astral_blade: {
+        id: 'astral_blade', name: 'Astral Blade', cost: 0, symbol: 'wild', isTreasure: true,
+        baseText: '+5 Power (Ranged), +2 Steps, Draw 1 • Wild',
+        base: { rangedPower: 5, steps: 2, draw: 1 }
+      }
+    };
+
+    const TREASURE_IDS = ['dragonheart', 'crown_of_the_abyss', 'astral_blade'];
+
+    // Creature Templates
+    const CREATURE_TEMPLATES = [
+      { name: 'Goblin Raider',  icon: '👺', hp: 5,  atk: 2, bountyGold: 2, bountyDraw: 0 },
+      { name: 'Skeleton Guard', icon: '💀', hp: 6,  atk: 3, bountyGold: 2, bountyDraw: 0 },
+      { name: 'Cave Spider',    icon: '🕷️', hp: 5,  atk: 3, bountyGold: 1, bountyDraw: 1 },
+      { name: 'Shadow Stalker', icon: '👤', hp: 7,  atk: 4, bountyGold: 2, bountyDraw: 1 },
+      { name: 'Orc Brute',      icon: '👹', hp: 9,  atk: 4, bountyGold: 3, bountyDraw: 0 },
+      { name: 'Stone Gargoyle', icon: '🗿', hp: 10, atk: 3, bountyGold: 3, bountyDraw: 1 }
+    ];
+
+    // Standard 16-card Creature Attack Deck
+    function createCreatureAttackDeck() {
+      const cards = [
+        ...Array(3).fill({ name: 'Savage Strike', icon: '🪓', atkMod: 2,  desc: 'Base + 2 damage' }),
+        ...Array(3).fill({ name: 'Fortify',       icon: '🛡️', atkMod: 0,  armor: 3, desc: 'Base dmg, +3 Armor' }),
+        ...Array(3).fill({ name: 'Venom',         icon: '🧪', atkMod: -1, wound: 1, desc: 'Base - 1 dmg, +1 Wound' }),
+        ...Array(3).fill({ name: 'Heavy Cleave',  icon: '⚔️', atkMod: 1,  desc: 'Base + 1 damage' }),
+        ...Array(2).fill({ name: 'Reckless Lunge',icon: '💥', atkMod: 3,  selfDmg: 2, desc: 'Base + 3 dmg, enemy takes 2 dmg' }),
+        ...Array(2).fill({ name: 'Iron Scales',   icon: '🪨', atkMod: -1, armor: 4, desc: 'Base - 1 dmg, +4 Armor' })
+      ];
+      return shuffle(cards.map(c => ({ ...c })));
+    }
+
+    // Floor Bosses & Unique 8-Card Attack Decks
+    const BOSS_TEMPLATES = [
+      {
+        floor: 1, name: 'Crypt Lich', icon: '🧙‍♂️', hp: 20, atk: 4, bountyGold: 5,
+        treasure: 'dragonheart',
+        makeDeck: () => shuffle([
+          { name: 'Soul Drain',   icon: '👻', atkMod: 0,  healBoss: 3, desc: 'Base dmg, Boss heals 3 HP' },
+          { name: 'Soul Drain',   icon: '👻', atkMod: 0,  healBoss: 3, desc: 'Base dmg, Boss heals 3 HP' },
+          { name: 'Bone Shield',  icon: '🦴', atkMod: -1, armor: 5,    desc: 'Base - 1 dmg, +5 Armor' },
+          { name: 'Bone Shield',  icon: '🦴', atkMod: -1, armor: 5,    desc: 'Base - 1 dmg, +5 Armor' },
+          { name: 'Death Nova',   icon: '💀', atkMod: 3,  aoe: true,   desc: 'Base + 3 dmg to ALL in room' },
+          { name: 'Death Nova',   icon: '💀', atkMod: 3,  aoe: true,   desc: 'Base + 3 dmg to ALL in room' },
+          { name: 'Cursed Touch', icon: '🩸', atkMod: 0,  wound: 1,    desc: 'Base dmg + 1 Wound' },
+          { name: 'Cursed Touch', icon: '🩸', atkMod: 0,  wound: 1,    desc: 'Base dmg + 1 Wound' }
+        ])
+      },
+      {
+        floor: 2, name: 'Obsidian Golem', icon: '🌋', hp: 28, atk: 5, bountyGold: 6,
+        treasure: 'crown_of_the_abyss',
+        makeDeck: () => shuffle([
+          { name: 'Quake Slam',    icon: '☄️', atkMod: 2,  aoe: true, desc: 'Base + 2 dmg to ALL in room' },
+          { name: 'Quake Slam',    icon: '☄️', atkMod: 2,  aoe: true, desc: 'Base + 2 dmg to ALL in room' },
+          { name: 'Magma Plating', icon: '🛡️', atkMod: -1, armor: 6,  desc: 'Base - 1 dmg, +6 Armor' },
+          { name: 'Magma Plating', icon: '🛡️', atkMod: -1, armor: 6,  desc: 'Base - 1 dmg, +6 Armor' },
+          { name: 'Crushing Grip', icon: '✊', atkMod: 3,             desc: 'Base + 3 heavy damage' },
+          { name: 'Crushing Grip', icon: '✊', atkMod: 3,             desc: 'Base + 3 heavy damage' },
+          { name: 'Shatter Earth', icon: '🪨', atkMod: 0,  wound: 1,  desc: 'Base dmg + 1 Wound' },
+          { name: 'Shatter Earth', icon: '🪨', atkMod: 0,  wound: 1,  desc: 'Base dmg + 1 Wound' }
+        ])
+      },
+      {
+        floor: 3, name: 'Abyssal Dragon', icon: '🐉', hp: 36, atk: 6, bountyGold: 8,
+        treasure: 'astral_blade',
+        makeDeck: () => shuffle([
+          { name: 'Hellfire Breath', icon: '🔥', atkMod: 3, aoe: true, wound: 1, desc: 'Base + 3 dmg to ALL + Wound' },
+          { name: 'Hellfire Breath', icon: '🔥', atkMod: 3, aoe: true, wound: 1, desc: 'Base + 3 dmg to ALL + Wound' },
+          { name: 'Dragon Scales',   icon: '🛡️', atkMod: 0, armor: 6,            desc: 'Base dmg, +6 Armor' },
+          { name: 'Dragon Scales',   icon: '🛡️', atkMod: 0, armor: 6,            desc: 'Base dmg, +6 Armor' },
+          { name: 'Tail Sweep',      icon: '🌪️', atkMod: 2, aoe: true,           desc: 'Base + 2 dmg to ALL in room' },
+          { name: 'Tail Sweep',      icon: '🌪️', atkMod: 2, aoe: true,           desc: 'Base + 2 dmg to ALL in room' },
+          { name: 'Devour',          icon: '🩸', atkMod: 2, healBoss: 4,         desc: 'Base + 2 dmg, Boss heals 4' },
+          { name: 'Devour',          icon: '🩸', atkMod: 2, healBoss: 4,         desc: 'Base + 2 dmg, Boss heals 4' }
+        ])
+      }
+    ];
+
+    const TRAPS = [
+      { name: 'Spike Pit',    icon: '🕳️', dmg: 3, wound: 0, desc: '3 damage unless evaded (1 Step or 3 Block).' },
+      { name: 'Poison Darts', icon: '🎯', dmg: 2, wound: 1, desc: '2 damage & 1 Wound unless evaded (1 Step or 3 Block).' },
+      { name: 'Cursed Rune',  icon: '🔯', dmg: 2, wound: 1, desc: '2 damage & 1 Wound unless evaded (1 Step or 3 Block).' }
+    ];
+
+    const SHRINES = [
+      { id: 'fountain', name: 'Healing Fountain', icon: '⛲', desc: 'Restore +5 HP.' },
+      { id: 'forge',    name: 'Ancient Forge',    icon: '🔥', desc: 'Permanently Trash 1 card from hand or discard.' },
+      { id: 'scry',     name: 'Scrying Pool',     icon: '🔮', desc: 'Reveal all orthogonally adjacent tiles.' },
+      { id: 'cache',    name: 'Hidden Cache',     icon: '💰', desc: 'Gain +3 Gold immediately.' },
+      { id: 'altar',    name: 'Mystic Altar',     icon: '⛩️', desc: 'Claim 1 free card from the Store!' }
+    ];
+
+    /* =======================================================================
+     * 3. GLOBAL GAME STATE
+     * ======================================================================= */
+    let uidCounter = 1;
+    function nextUid() { return 'c_' + (uidCounter++); }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function createCardInstance(cardId) {
+      const def = CARD_DB[cardId];
+      return {
+        ...def,
+        uid: nextUid(),
+        comboTriggered: false
+      };
+    }
+
+    const setupState = {
+      playerCount: 1,
+      configs: [
+        { name: 'Player 1', classId: 'knight' },
+        { name: 'Player 2', classId: 'rogue' },
+        { name: 'Player 3', classId: 'cleric' },
+        { name: 'Player 4', classId: 'mage' }
+      ]
+    };
+
+    let G = null; // Active game state
+
+    /* =======================================================================
+     * 4. SETUP SCREEN LOGIC
+     * ======================================================================= */
+    function renderSetup() {
+      document.querySelectorAll('.count-btn').forEach(btn => {
+        const c = parseInt(btn.dataset.count, 10);
+        if (c === setupState.playerCount) {
+          btn.className = 'count-btn py-2.5 rounded-xl border border-gold-400 bg-gold-500/20 text-gold-300 text-sm font-bold transition shadow-md';
+        } else {
+          btn.className = 'count-btn py-2.5 rounded-xl border border-obsidian-600 bg-obsidian-800/70 text-slate-300 hover:border-slate-500 text-sm font-bold transition';
+        }
+      });
+
+      const list = document.getElementById('player-setup-list');
+      list.innerHTML = '';
+
+      for (let i = 0; i < setupState.playerCount; i++) {
+        const cfg = setupState.configs[i];
+        const row = document.createElement('div');
+        row.className = 'p-3.5 rounded-xl bg-obsidian-800/80 border border-obsidian-700 flex flex-col sm:flex-row sm:items-center gap-3 justify-between';
+
+        const classButtons = Object.values(CLASSES).map(cls => {
+          const active = cfg.classId === cls.id;
+          return `
+            <button onclick="setPlayerClass(${i}, '${cls.id}')"
+              class="px-3 py-2 rounded-lg border text-xs font-bold flex items-center gap-1.5 transition ${
+                active
+                  ? 'border-gold-400 bg-gold-500/20 text-white shadow'
+                  : 'border-obsidian-600 bg-obsidian-900/70 text-slate-400 hover:text-slate-200 hover:border-slate-500'
+              }">
+              <span>${cls.icon}</span><span>${cls.name}</span>
+            </button>
+          `;
+        }).join('');
+
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full bg-obsidian-950 border border-gold-500/40 flex items-center justify-center text-xs font-bold text-gold-300">P${i + 1}</span>
+            <input type="text" value="${cfg.name}" maxlength="16"
+              onchange="setupState.configs[${i}].name = this.value.trim() || 'Player ${i + 1}'"
+              class="bg-obsidian-950 border border-obsidian-600 focus:border-gold-400 outline-none rounded-lg px-2.5 py-1.5 text-sm text-white w-36" />
+          </div>
+          <div class="grid grid-cols-2 sm:flex items-center gap-1.5">${classButtons}</div>
+        `;
+        list.appendChild(row);
+      }
+    }
+
+    function setPlayerCount(n) {
+      setupState.playerCount = n;
+      renderSetup();
+    }
+
+    function setPlayerClass(idx, classId) {
+      setupState.configs[idx].classId = classId;
+      renderSetup();
+    }
+
+    /* =======================================================================
+     * 5. GAME INITIALIZATION & DUNGEON GENERATION
+     * ======================================================================= */
+    function buildStoreDeck() {
+      const deck = [];
+      Object.values(CARD_DB).forEach(card => {
+        if (card.copies) {
+          for (let i = 0; i < card.copies; i++) {
+            deck.push(createCardInstance(card.id));
+          }
+        }
+      });
+      return shuffle(deck);
+    }
+
+    function createPlayer(index, cfg) {
+      const cls = CLASSES[cfg.classId];
+      const starterIds = [
+        'copper_coin', 'copper_coin', 'copper_coin', 'copper_coin', 'copper_coin',
+        'torch', 'torch',
+        ...cls.starterCards
+      ];
+      return {
+        id: index,
+        name: cfg.name || `Player ${index + 1}`,
+        classId: cls.id,
+        className: cls.name,
+        symbol: cls.symbol,
+        icon: cls.icon,
+        tokenBg: cls.tokenBg,
+        hp: cls.maxHp,
+        maxHp: cls.maxHp,
+        downed: false,
+        row: 0,
+        col: 2,
+        deck: shuffle(starterIds.map(createCardInstance)),
+        hand: [],
+        discard: [],
+        played: [],
+        gold: 0,
+        power: 0,
+        rangedPower: 0,
+        steps: 0,
+        block: 0
+      };
+    }
+
+    function generateFloor(floorNum, numPlayers) {
+      // Scale multiplier: Creatures = 1 + 0.5*(P-1), Boss = P
+      const creatureScale = 1 + 0.5 * (numPlayers - 1);
+      const floorHpMult = 1 + 0.35 * (floorNum - 1);
+      const floorAtkBonus = floorNum - 1;
+
+      // Build 23 random non-entrance, non-boss tiles
+      const pool = [];
+
+      // 10 Creatures
+      for (let i = 0; i < 10; i++) {
+        const tpl = CREATURE_TEMPLATES[Math.floor(Math.random() * CREATURE_TEMPLATES.length)];
+        const maxHp = Math.ceil(tpl.hp * floorHpMult * creatureScale);
+        pool.push({
+          type: 'creature',
+          revealed: false,
+          cleared: false,
+          enemy: {
+            isBoss: false,
+            name: tpl.name,
+            icon: tpl.icon,
+            hp: maxHp,
+            maxHp: maxHp,
+            armor: 0,
+            baseAtk: tpl.atk + floorAtkBonus,
+            bountyGold: tpl.bountyGold + (floorNum > 1 ? 1 : 0),
+            bountyDraw: tpl.bountyDraw
+          }
+        });
+      }
+
+      // 5 Traps
+      for (let i = 0; i < 5; i++) {
+        const tpl = TRAPS[i % TRAPS.length];
+        pool.push({
+          type: 'trap',
+          revealed: false,
+          triggered: false,
+          trap: { ...tpl, dmg: tpl.dmg + (floorNum > 1 ? 1 : 0) }
+        });
+      }
+
+      // 5 Shrines (one of each!)
+      SHRINES.forEach(s => {
+        pool.push({
+          type: 'shrine',
+          revealed: false,
+          used: false,
+          shrine: { ...s }
+        });
+      });
+
+      // 3 Safe Passages
+      for (let i = 0; i < 3; i++) {
+        pool.push({
+          type: 'safe',
+          revealed: false
+        });
+      }
+
+      const shuffledPool = shuffle(pool);
+
+      // Prepare Boss Tile (shuffled into Rows 4-5, i.e., row index 3 or 4)
+      const bossTpl = BOSS_TEMPLATES[Math.min(floorNum - 1, BOSS_TEMPLATES.length - 1)];
+      const endlessScale = floorNum > 3 ? (1 + 0.35 * (floorNum - 3)) : 1;
+      const bossMaxHp = Math.ceil(bossTpl.hp * numPlayers * endlessScale);
+      const bossTile = {
+        type: 'boss',
+        revealed: false,
+        cleared: false,
+        enemy: {
+          isBoss: true,
+          name: floorNum > 3 ? `${bossTpl.name} +${floorNum - 3}` : bossTpl.name,
+          icon: bossTpl.icon,
+          hp: bossMaxHp,
+          maxHp: bossMaxHp,
+          armor: 0,
+          baseAtk: bossTpl.atk + (floorNum > 3 ? floorNum - 3 : 0),
+          bountyGold: bossTpl.bountyGold,
+          treasureId: bossTpl.treasure,
+          enrageCount: 0,
+          attackDeck: bossTpl.makeDeck(),
+          makeDeck: bossTpl.makeDeck
+        }
+      };
+
+      // Pick random boss coordinates in rows 3..4, cols 0..4
+      const bossRow = 3 + Math.floor(Math.random() * 2);
+      const bossCol = Math.floor(Math.random() * 5);
+
+      const grid = [];
+      let poolIdx = 0;
+      for (let r = 0; r < 5; r++) {
+        const rowArr = [];
+        for (let c = 0; c < 5; c++) {
+          let tile;
+          if (r === 0 && c === 2) {
+            tile = { type: 'entrance', revealed: true };
+          } else if (r === bossRow && c === bossCol) {
+            tile = bossTile;
+          } else {
+            tile = shuffledPool[poolIdx++];
+          }
+          tile.row = r;
+          tile.col = c;
+          tile.justFlipped = false;
+          rowArr.push(tile);
+        }
+        grid.push(rowArr);
+      }
+
+      return {
+        grid,
+        bossCoords: { row: bossRow, col: bossCol },
+        bossDefeated: false,
+        creatureAttackDeck: createCreatureAttackDeck()
+      };
+    }
+
+    function startGame() {
+      Sound.init();
+      const players = [];
+      for (let i = 0; i < setupState.playerCount; i++) {
+        players.push(createPlayer(i, setupState.configs[i]));
+      }
+
+      const storeDeck = buildStoreDeck();
+      const storeRow = [];
+      for (let i = 0; i < 5 && storeDeck.length > 0; i++) {
+        storeRow.push(storeDeck.pop());
+      }
+
+      const floorData = generateFloor(1, players.length);
+
+      G = {
+        floor: 1,
+        turnNumber: 1,
+        players,
+        activeIdx: 0,
+        storeDeck,
+        storeRow,
+        ...floorData,
+        selectedTile: { row: 0, col: 2 },
+        lastEnemyAttack: null,
+        log: [],
+        gameOver: false,
+        victoryAchieved: false
+      };
+
+      // Initial draw of 5 cards for every player
+      G.players.forEach(p => drawCards(p, 5));
+
+      document.getElementById('setup-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+
+      addLog(`⚔️ Entered Floor 1! Find and defeat the ${BOSS_TEMPLATES[0].name} in Rows 4–5.`, 'text-gold-300 font-semibold');
+      beginPlayerTurn(true);
+    }
+
+    /* =======================================================================
+     * 6. TURN FLOW & DECK OPERATIONS
+     * ======================================================================= */
+    function activePlayer() {
+      return G.players[G.activeIdx];
+    }
+
+    function drawCards(player, count) {
+      let drawn = 0;
+      for (let i = 0; i < count; i++) {
+        if (player.deck.length === 0) {
+          if (player.discard.length === 0) break;
+          player.deck = shuffle(player.discard);
+          player.discard = [];
+        }
+        player.hand.push(player.deck.pop());
+        drawn++;
+      }
+      return drawn;
+    }
+
+    function beginPlayerTurn(isFirstTurn = false) {
+      const p = activePlayer();
+      p.gold = 0;
+      p.power = 0;
+      p.rangedPower = 0;
+      p.steps = 1; // Free step every turn!
+      // Note: p.block is NOT wiped at start of turn so Knight ally-block persists until after Enemy Phase!
+
+      G.selectedTile = { row: p.row, col: p.col };
+      if (!isFirstTurn) {
+        addLog(`--- ${p.icon} ${p.name}'s Turn (Turn ${G.turnNumber}) ---`, 'text-sky-300 font-semibold');
+        if (G.players.length > 1) {
+          showToast(`${p.icon} ${p.name}'s Turn!`, 'gold');
+        }
+      }
+      renderAll();
+    }
+
+    function buyDrawCard() {
+      const p = activePlayer();
+      if (G.gameOver || p.gold < 3) return;
+      p.gold -= 3;
+      const n = drawCards(p, 1);
+      Sound.play('card');
+      if (n > 0) {
+        addLog(`${p.name} spent 3G to draw 1 card.`, 'text-amber-300');
+      } else {
+        addLog(`${p.name} spent 3G, but no cards remain to draw!`, 'text-slate-400');
+      }
+      renderAll();
+    }
+
+    function playAllCoins() {
+      const p = activePlayer();
+      if (G.gameOver) return;
+      const coinUids = p.hand.filter(c => c.isBasicCoin).map(c => c.uid);
+      if (coinUids.length === 0) return;
+      coinUids.forEach(uid => playCard(uid, true));
+      Sound.play('coin');
+      renderAll();
+    }
+
+    /* =======================================================================
+     * 7. CARD PLAYING & RETROACTIVE SYMBOL COMBO ENGINE
+     * ======================================================================= */
+    function countOtherSymbols(playedCards, targetSymbol, excludeUid) {
+      let count = 0;
+      for (const c of playedCards) {
+        if (c.uid === excludeUid) continue;
+        if (c.symbol === targetSymbol || c.symbol === 'wild') count++;
+      }
+      return count;
+    }
+
+    function isCardComboReady(player, card) {
+      if (!card.combo) return false;
+      const existing = countOtherSymbols(player.played, card.combo.symbol, card.uid);
+      return existing >= card.combo.req;
+    }
+
+    function playCard(uid, silent = false) {
+      const p = activePlayer();
+      if (G.gameOver) return;
+      const idx = p.hand.findIndex(c => c.uid === uid);
+      if (idx === -1) return;
+      const card = p.hand[idx];
+      if (card.unplayable) {
+        showToast('Wounds cannot be played — trash them!', 'red');
+        return;
+      }
+
+      // Move card from hand to played
+      p.hand.splice(idx, 1);
+      card.comboTriggered = false;
+      p.played.push(card);
+
+      if (!silent) Sound.play(card.isBasicCoin ? 'coin' : 'card');
+
+      // Apply Base Effect
+      if (card.base) {
+        if (card.base.choiceTorch) {
+          renderAll();
+          openTorchChoiceModal(p);
+        } else {
+          applyEffect(p, card.base, card.name, false);
+        }
+      }
+
+      // Check ALL cards in play for newly activated combos (supports retroactive combos!)
+      checkAllCombos(p);
+      renderAll();
+    }
+
+    function checkAllCombos(player) {
+      let triggeredAny = false;
+      for (const card of player.played) {
+        if (card.combo && !card.comboTriggered) {
+          const matchCount = countOtherSymbols(player.played, card.combo.symbol, card.uid);
+          if (matchCount >= card.combo.req) {
+            card.comboTriggered = true;
+            triggeredAny = true;
+            const symInfo = SYMBOLS[card.combo.symbol];
+            addLog(`⚡ COMBO! ${card.name} [${card.combo.req}×${symInfo.icon}] → ${card.combo.text}`, 'text-gold-300 font-semibold');
+            showToast(`⚡ ${card.name} Combo!`, 'gold');
+            applyEffect(player, card.combo.effect, `${card.name} Combo`, true);
+          }
+        }
+      }
+      if (triggeredAny) Sound.play('combo');
+    }
+
+    function applyEffect(player, eff, sourceName, isCombo) {
+      if (!eff) return;
+      const parts = [];
+      if (eff.gold)        { player.gold += eff.gold; parts.push(`+${eff.gold}G`); }
+      if (eff.power)       { player.power += eff.power; parts.push(`+${eff.power}P`); }
+      if (eff.rangedPower) { player.power += eff.rangedPower; player.rangedPower += eff.rangedPower; parts.push(`+${eff.rangedPower}P (Ranged)`); }
+      if (eff.steps)       { player.steps += eff.steps; parts.push(`+${eff.steps}S`); }
+      if (eff.block)       { player.block += eff.block; parts.push(`+${eff.block}B`); }
+      if (eff.draw)        { const d = drawCards(player, eff.draw); parts.push(`Draw ${d}`); }
+
+      if (parts.length > 0 && !isCombo) {
+        addLog(`${player.name} played ${sourceName} (${parts.join(', ')}).`, 'text-slate-300');
+      }
+
+      if (eff.allyBlock) {
+        const allies = G.players.filter(o => o.id !== player.id && !o.downed && o.row === player.row && o.col === player.col);
+        if (allies.length > 0) {
+          allies.forEach(a => { a.block += eff.allyBlock; });
+          addLog(`🛡️ ${sourceName} grants +${eff.allyBlock} Block to allies on tile!`, 'text-blue-300');
+        } else {
+          player.block += 2;
+          addLog(`🛡️ ${sourceName} (Solo bonus) grants +2 extra Block!`, 'text-blue-300');
+        }
+      }
+
+      if (eff.allDraw) {
+        G.players.forEach(pl => { if (!pl.downed) drawCards(pl, eff.allDraw); });
+        addLog(`☀️ All players draw ${eff.allDraw} card!`, 'text-amber-300');
+      }
+
+      if (eff.heal) {
+        handleHealEffect(player, eff.heal, sourceName);
+      }
+
+      if (eff.trashWound) {
+        openTrashModal(player, true, sourceName);
+      }
+      if (eff.trashAny) {
+        openTrashModal(player, false, sourceName);
+      }
+      if (eff.discard) {
+        openDiscardModal(player, eff.discard, sourceName);
+      }
+    }
+
+    function handleHealEffect(player, amount, sourceName) {
+      // Find injured allies within Manhattan distance <= 1 (including downed allies to revive!)
+      const targets = G.players.filter(o => {
+        const dist = Math.abs(o.row - player.row) + Math.abs(o.col - player.col);
+        return dist <= 1 && o.hp < o.maxHp;
+      });
+
+      if (targets.length === 0) {
+        addLog(`${sourceName}: Already at full HP.`, 'text-slate-400');
+        return;
+      }
+
+      if (targets.length === 1 || G.players.length === 1) {
+        const t = targets[0];
+        const prev = t.hp;
+        t.hp = Math.min(t.maxHp, t.hp + amount);
+        if (t.downed && t.hp > 0) {
+          t.downed = false;
+          addLog(`✨ ${t.name} was revived with ${t.hp} HP!`, 'text-emerald-300 font-bold');
+        }
+        Sound.play('heal');
+        addLog(`💚 ${t.name} healed +${t.hp - prev} HP (${t.hp}/${t.maxHp}).`, 'text-emerald-300');
+      } else {
+        // Multiplayer heal target choice
+        openModal(
+          `☀️ Heal Target (+${amount} HP)`,
+          `<p class="text-slate-300 mb-3">Choose a hero within 1 tile to heal for <strong>+${amount} HP</strong>:</p>
+           <div class="grid grid-cols-1 gap-2">
+             ${targets.map(t => `
+               <button onclick="applyHealTarget(${t.id}, ${amount})" class="p-3 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-emerald-500/40 flex items-center justify-between text-left transition">
+                 <span class="font-bold text-white">${t.icon} ${t.name} ${t.downed ? '<span class="text-red-400 text-xs">(DOWNED - Revive!)</span>' : ''}</span>
+                 <span class="text-emerald-300 font-bold">${t.hp} / ${t.maxHp} HP</span>
+               </button>
+             `).join('')}
+           </div>`,
+          '',
+          false
+        );
+      }
+    }
+
+    function applyHealTarget(targetId, amount) {
+      const t = G.players.find(p => p.id === targetId);
+      if (t) {
+        const prev = t.hp;
+        t.hp = Math.min(t.maxHp, t.hp + amount);
+        if (t.downed && t.hp > 0) {
+          t.downed = false;
+          addLog(`✨ ${t.name} was revived!`, 'text-emerald-300 font-bold');
+        }
+        Sound.play('heal');
+        addLog(`💚 ${t.name} healed +${t.hp - prev} HP (${t.hp}/${t.maxHp}).`, 'text-emerald-300');
+      }
+      closeModal();
+      renderAll();
+    }
+
+    /* =======================================================================
+     * 8. STORE PURCHASING
+     * ======================================================================= */
+    function buyStoreCard(slotIdx, free = false) {
+      const p = activePlayer();
+      if (G.gameOver) return;
+      const card = G.storeRow[slotIdx];
+      if (!card) return;
+      if (!free && p.gold < card.cost) {
+        showToast(`Need ${card.cost}G to buy ${card.name}`, 'red');
+        return;
+      }
+
+      if (!free) p.gold -= card.cost;
+      p.discard.push(card);
+      Sound.play('buy');
+      addLog(`🛒 ${p.name} ${free ? 'claimed FREE' : `bought (${card.cost}G)`} ${card.name} → Discard.`, 'text-gold-300');
+
+      // Refill store slot
+      if (G.storeDeck.length > 0) {
+        G.storeRow[slotIdx] = G.storeDeck.pop();
+      } else {
+        G.storeRow.splice(slotIdx, 1);
+      }
+
+      renderAll();
+    }
+
+    /* =======================================================================
+     * 9. DUNGEON MOVEMENT, TILE FLIPPING, TRAPS & SHRINES
+     * ======================================================================= */
+    function isOrthogonallyAdjacent(r1, c1, r2, c2) {
+      return Math.abs(r1 - r2) + Math.abs(c1 - c2) === 1;
+    }
+
+    function clickTile(r, c) {
+      if (G.gameOver) return;
+      const p = activePlayer();
+      const tile = G.grid[r][c];
+      G.selectedTile = { row: r, col: c };
+
+      // Check if clicking an orthogonally adjacent tile to move
+      if (isOrthogonallyAdjacent(p.row, p.col, r, c)) {
+        // If it's a revealed undefeated enemy and player has Ranged Power and 0 steps, let them attack it!
+        if (tile.revealed && (tile.type === 'creature' || tile.type === 'boss') && !tile.cleared && p.steps === 0 && p.rangedPower > 0) {
+          attackEnemyOnTile(r, c, false);
+          return;
+        }
+        if (p.steps > 0) {
+          movePlayerTo(r, c);
+          return;
+        }
+      }
+      renderAll();
+    }
+
+    function movePlayerTo(r, c) {
+      const p = activePlayer();
+      p.steps -= 1;
+      p.row = r;
+      p.col = c;
+      G.selectedTile = { row: r, col: c };
+      Sound.play('step');
+
+      const tile = G.grid[r][c];
+      if (!tile.revealed) {
+        tile.revealed = true;
+        tile.justFlipped = true;
+        setTimeout(() => { tile.justFlipped = false; }, 350);
+
+        if (tile.type === 'creature') {
+          addLog(`👹 Revealed ${tile.enemy.name} (${tile.enemy.hp} HP, ${tile.enemy.baseAtk} Atk)! Combat begins!`, 'text-rose-300 font-semibold');
+        } else if (tile.type === 'boss') {
+          addLog(`🔥 FLOOR BOSS FOUND: ${tile.enemy.name} (${tile.enemy.hp} HP, ${tile.enemy.baseAtk} Atk)!`, 'text-red-400 font-bold');
+          showToast(`🔥 BOSS: ${tile.enemy.name}!`, 'red');
+        } else if (tile.type === 'trap') {
+          addLog(`⚠️ Sprung a ${tile.trap.name}!`, 'text-amber-400 font-semibold');
+          renderAll();
+          openTrapModal(p, tile);
+          return;
+        } else if (tile.type === 'shrine') {
+          addLog(`✨ Discovered ${tile.shrine.name}!`, 'text-emerald-300 font-semibold');
+        } else if (tile.type === 'safe') {
+          addLog(`🕯️ Found a Safe Passage (End turn here to Heal +2 HP).`, 'text-slate-300');
+        }
+      }
+      renderAll();
+    }
+
+    function openTrapModal(player, tile) {
+      const trap = tile.trap;
+      const canStep = player.steps >= 1;
+      const canBlock = player.block >= 3;
+      openModal(
+        `⚠️ Trap Sprung: ${trap.icon} ${trap.name}`,
+        `<p class="text-slate-200 mb-3">${trap.desc}</p>
+         <div class="grid grid-cols-1 gap-2">
+           <button onclick="resolveTrap(${tile.row}, ${tile.col}, 'step')" ${canStep ? '' : 'disabled'}
+             class="p-3 rounded-xl border text-left transition ${canStep ? 'bg-emerald-950/60 border-emerald-500/50 hover:bg-emerald-900/60 text-emerald-200' : 'bg-obsidian-800 border-obsidian-700 text-slate-500 cursor-not-allowed'}">
+             <strong>👣 Evade with 1 Step</strong> <span class="text-xs block text-slate-400">You have ${player.steps} Step(s)</span>
+           </button>
+           <button onclick="resolveTrap(${tile.row}, ${tile.col}, 'block')" ${canBlock ? '' : 'disabled'}
+             class="p-3 rounded-xl border text-left transition ${canBlock ? 'bg-sky-950/60 border-sky-500/50 hover:bg-sky-900/60 text-sky-200' : 'bg-obsidian-800 border-obsidian-700 text-slate-500 cursor-not-allowed'}">
+             <strong>🛡️ Brace with 3 Block</strong> <span class="text-xs block text-slate-400">You have ${player.block} Block</span>
+           </button>
+           <button onclick="resolveTrap(${tile.row}, ${tile.col}, 'hit')"
+             class="p-3 rounded-xl bg-red-950/60 border border-red-500/50 hover:bg-red-900/60 text-red-200 text-left transition">
+             <strong>🩸 Suffer the Trap</strong> <span class="text-xs block text-red-300/80">Take ${trap.dmg} damage${trap.wound ? ' + 1 Wound' : ''}</span>
+           </button>
+         </div>`,
+        '',
+        false
+      );
+    }
+
+    function resolveTrap(r, c, mode) {
+      const p = activePlayer();
+      const tile = G.grid[r][c];
+      tile.triggered = true;
+      if (mode === 'step' && p.steps >= 1) {
+        p.steps -= 1;
+        addLog(`👣 ${p.name} nimbly evaded ${tile.trap.name} (-1 Step).`, 'text-emerald-300');
+      } else if (mode === 'block' && p.block >= 3) {
+        p.block -= 3;
+        addLog(`🛡️ ${p.name} blocked ${tile.trap.name} (-3 Block).`, 'text-sky-300');
+      } else {
+        dealDamageToPlayer(p, tile.trap.dmg, tile.trap.name);
+        if (tile.trap.wound) {
+          p.discard.push(createCardInstance('wound'));
+          addLog(`🩸 ${p.name} gained a Wound card in Discard!`, 'text-red-400');
+        }
+      }
+      closeModal();
+      checkPartyDefeat();
+      renderAll();
+    }
+
+    function activateShrine(r, c) {
+      const p = activePlayer();
+      const tile = G.grid[r][c];
+      if (!tile || tile.type !== 'shrine' || tile.used) return;
+      if (p.row !== r || p.col !== c) {
+        showToast('Move onto the Shrine tile to use it!', 'gold');
+        return;
+      }
+
+      tile.used = true;
+      const s = tile.shrine;
+      Sound.play('heal');
+
+      if (s.id === 'fountain') {
+        handleHealEffect(p, 5, s.name);
+      } else if (s.id === 'cache') {
+        p.gold += 3;
+        addLog(`💰 ${p.name} looted Hidden Cache (+3G).`, 'text-amber-300');
+      } else if (s.id === 'scry') {
+        let count = 0;
+        const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+        dirs.forEach(([dr, dc]) => {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < 5 && nc >= 0 && nc < 5 && !G.grid[nr][nc].revealed) {
+            G.grid[nr][nc].revealed = true;
+            G.grid[nr][nc].justFlipped = true;
+            count++;
+          }
+        });
+        addLog(`🔮 Scrying Pool revealed ${count} adjacent tile(s)!`, 'text-purple-300');
+      } else if (s.id === 'forge') {
+        openTrashModal(p, false, 'Ancient Forge');
+      } else if (s.id === 'altar') {
+        openFreeStoreModal();
+      }
+      renderAll();
+    }
+
+    /* =======================================================================
+     * 10. COMBAT & ENEMY ATTACK DECKS
+     * ======================================================================= */
+    function attackEnemyOnTile(r, c, spendAll = true) {
+      const p = activePlayer();
+      const tile = G.grid[r][c];
+      if (!tile || !(tile.type === 'creature' || tile.type === 'boss') || tile.cleared) return;
+
+      const onSameTile = (p.row === r && p.col === c);
+      const isAdj = isOrthogonallyAdjacent(p.row, p.col, r, c);
+
+      let availPower = 0;
+      if (onSameTile) availPower = p.power;
+      else if (isAdj && tile.revealed) availPower = p.rangedPower;
+      else {
+        showToast('Move onto this enemy tile (or use Ranged Power from adjacent)!', 'red');
+        return;
+      }
+
+      if (availPower <= 0) {
+        showToast('No available Power to attack!', 'red');
+        return;
+      }
+
+      const dmgToSpend = spendAll ? availPower : 1;
+
+      // Deduct power properly
+      if (onSameTile) {
+        const meleePower = p.power - p.rangedPower;
+        const fromMelee = Math.min(meleePower, dmgToSpend);
+        const fromRanged = dmgToSpend - fromMelee;
+        p.power -= dmgToSpend;
+        p.rangedPower -= fromRanged;
+      } else {
+        p.power -= dmgToSpend;
+        p.rangedPower -= dmgToSpend;
+      }
+
+      // Apply damage to Enemy Armor first, then HP
+      const enemy = tile.enemy;
+      let rem = dmgToSpend;
+      let armorBlocked = 0;
+      if (enemy.armor > 0) {
+        armorBlocked = Math.min(enemy.armor, rem);
+        enemy.armor -= armorBlocked;
+        rem -= armorBlocked;
+      }
+      enemy.hp = Math.max(0, enemy.hp - rem);
+      Sound.play('hit');
+
+      addLog(
+        `⚔️ ${p.name} struck ${enemy.name} for ${dmgToSpend}P${armorBlocked ? ` (${armorBlocked} absorbed by Armor)` : ''} → ${enemy.hp}/${enemy.maxHp} HP.`,
+        'text-rose-300'
+      );
+
+      // Animate tile shake
+      const tileEl = document.getElementById(`tile-${r}-${c}`);
+      if (tileEl) {
+        tileEl.classList.remove('anim-hit');
+        void tileEl.offsetWidth;
+        tileEl.classList.add('anim-hit');
+      }
+
+      // Check defeat
+      if (enemy.hp <= 0) {
+        handleEnemyDefeated(tile, p);
+      }
+
+      renderAll();
+    }
+
+    function handleEnemyDefeated(tile, killer) {
+      const enemy = tile.enemy;
+      tile.cleared = true;
+      Sound.play('victory');
+
+      if (enemy.bountyGold) killer.gold += enemy.bountyGold;
+      if (enemy.bountyDraw) drawCards(killer, enemy.bountyDraw);
+
+      addLog(
+        `🏆 ${enemy.name} DEFEATED! Bounty: +${enemy.bountyGold}G${enemy.bountyDraw ? `, Draw ${enemy.bountyDraw}` : ''}.`,
+        'text-gold-300 font-bold'
+      );
+
+      if (enemy.isBoss) {
+        G.bossDefeated = true;
+        const treasureId = enemy.treasureId || TREASURE_IDS[(G.floor - 1) % TREASURE_IDS.length];
+        const tDef = CARD_DB[treasureId];
+
+        G.players.forEach(pl => {
+          pl.deck.push(createCardInstance(treasureId));
+          pl.deck = shuffle(pl.deck);
+        });
+
+        addLog(`🌟 BOSS TREASURE: Every hero shuffled "${tDef.name}" (Wild Symbol) into their deck!`, 'text-amber-300 font-bold');
+
+        if (G.floor === 3 && !G.victoryAchieved) {
+          G.victoryAchieved = true;
+          openVictoryModal(tDef);
+        } else {
+          showToast(`🏆 Floor ${G.floor} Boss Slain! Treasure gained!`, 'gold');
+        }
+      }
+    }
+
+    function resolveEnemyPhase(player) {
+      const tile = G.grid[player.row][player.col];
+      if (!tile || !(tile.type === 'creature' || tile.type === 'boss') || tile.cleared) {
+        G.lastEnemyAttack = null;
+        return;
+      }
+
+      const enemy = tile.enemy;
+      let atkCard;
+
+      if (enemy.isBoss) {
+        if (enemy.attackDeck.length === 0) {
+          enemy.attackDeck = enemy.makeDeck();
+          enemy.baseAtk += 1;
+          enemy.enrageCount += 1;
+          addLog(`🔥 ${enemy.name} ENRAGES! Attack deck reshuffled & Base Attack is now ${enemy.baseAtk}!`, 'text-red-400 font-bold');
+        }
+        atkCard = enemy.attackDeck.pop();
+      } else {
+        if (G.creatureAttackDeck.length === 0) {
+          G.creatureAttackDeck = createCreatureAttackDeck();
+        }
+        atkCard = G.creatureAttackDeck.pop();
+      }
+
+      const rawDmg = Math.max(0, enemy.baseAtk + (atkCard.atkMod || 0));
+
+      // Enemy self-buffs / effects
+      if (atkCard.armor) enemy.armor += atkCard.armor;
+      if (atkCard.healBoss) enemy.hp = Math.min(enemy.maxHp, enemy.hp + atkCard.healBoss);
+      if (atkCard.selfDmg) {
+        enemy.hp = Math.max(1, enemy.hp - atkCard.selfDmg); // Leaves at 1 or defeats? Let's allow self-KO if <= 0!
+      }
+
+      // Determine targets (AoE hits all standing players in room, else active player)
+      const targets = atkCard.aoe
+        ? G.players.filter(o => !o.downed && o.row === tile.row && o.col === tile.col)
+        : [player];
+
+      const dmgSummary = [];
+      targets.forEach(t => {
+        const dealt = dealDamageToPlayer(t, rawDmg, `${enemy.name}'s ${atkCard.name}`);
+        dmgSummary.push(`${t.name}: -${dealt} HP`);
+        if (atkCard.wound) {
+          t.discard.push(createCardInstance('wound'));
+          addLog(`🩸 ${t.name} received a Wound from ${atkCard.name}!`, 'text-red-400');
+        }
+      });
+
+      G.lastEnemyAttack = {
+        enemyName: enemy.name,
+        enemyIcon: enemy.icon,
+        card: atkCard,
+        rawDmg,
+        summary: dmgSummary.join(' | ')
+      };
+
+      addLog(`💢 ${enemy.name} flipped [${atkCard.name}] (${rawDmg} dmg — ${atkCard.desc}).`, 'text-red-300 font-semibold');
+    }
+
+    function dealDamageToPlayer(target, amount, source) {
+      let rem = amount;
+
+      // Target's own Block absorbs first
+      if (target.block > 0 && rem > 0) {
+        const blk = Math.min(target.block, rem);
+        target.block -= blk;
+        rem -= blk;
+      }
+
+      // Knight ally protection on the same tile!
+      if (rem > 0) {
+        const knightAlly = G.players.find(
+          o => o.id !== target.id && !o.downed && o.classId === 'knight' && o.row === target.row && o.col === target.col && o.block > 0
+        );
+        if (knightAlly) {
+          const kBlk = Math.min(knightAlly.block, rem);
+          knightAlly.block -= kBlk;
+          rem -= kBlk;
+          addLog(`🛡️ ${knightAlly.name} intercepted ${kBlk} damage for ${target.name}!`, 'text-blue-300');
+        }
+      }
+
+      if (rem > 0) {
+        target.hp = Math.max(0, target.hp - rem);
+        Sound.play('hurt');
+        if (target.hp === 0) {
+          target.downed = true;
+          addLog(`💀 ${target.name} was knocked out by ${source}!`, 'text-red-500 font-bold');
+        }
+      }
+      return rem;
+    }
+
+    function endTurn() {
+      if (G.gameOver) return;
+      const p = activePlayer();
+
+      // Safe Passage Rest Bonus
+      const curTile = G.grid[p.row][p.col];
+      if (curTile.type === 'safe' && p.hp < p.maxHp) {
+        const prev = p.hp;
+        p.hp = Math.min(p.maxHp, p.hp + 2);
+        addLog(`🕯️ ${p.name} rested in the Safe Passage (+${p.hp - prev} HP).`, 'text-emerald-300');
+      }
+
+      // Enemy Phase
+      resolveEnemyPhase(p);
+
+      // Check Party Defeat
+      if (checkPartyDefeat()) {
+        renderAll();
+        return;
+      }
+
+      // Cleanup Phase: Discard played + remaining hand, reset block, draw 5
+      p.discard.push(...p.played, ...p.hand);
+      p.played = [];
+      p.hand = [];
+      p.block = 0;
+      p.gold = 0;
+      p.power = 0;
+      p.rangedPower = 0;
+      p.steps = 0;
+      drawCards(p, 5);
+
+      // Advance to next non-downed player
+      let tries = 0;
+      do {
+        G.activeIdx = (G.activeIdx + 1) % G.players.length;
+        if (G.activeIdx === 0) G.turnNumber++;
+        tries++;
+      } while (G.players[G.activeIdx].downed && tries <= G.players.length);
+
+      beginPlayerTurn(false);
+    }
+
+    function checkPartyDefeat() {
+      const alive = G.players.some(p => !p.downed);
+      if (!alive) {
+        G.gameOver = true;
+        openGameOverModal();
+        return true;
+      }
+      return false;
+    }
+
+    function descendFloor() {
+      if (!G.bossDefeated) return;
+      G.floor += 1;
+      const floorData = generateFloor(G.floor, G.players.length);
+      G.grid = floorData.grid;
+      G.bossCoords = floorData.bossCoords;
+      G.bossDefeated = false;
+      G.creatureAttackDeck = floorData.creatureAttackDeck;
+      G.lastEnemyAttack = null;
+
+      // Place all heroes at Entrance and give a small Floor transition heal (+4 HP, revive downed)
+      G.players.forEach(p => {
+        p.row = 0;
+        p.col = 2;
+        p.downed = false;
+        p.hp = Math.min(p.maxHp, p.hp + 4);
+      });
+
+      G.selectedTile = { row: 0, col: 2 };
+      Sound.play('victory');
+      addLog(`⬇️ Descended to Floor ${G.floor}! Party healed +4 HP. New 5×5 dungeon dealt.`, 'text-gold-300 font-bold');
+      renderAll();
+    }
+
+    /* =======================================================================
+     * 11. MODALS (Torch, Trash, Discard, Free Store, Piles, Rules, Endings)
+     * ======================================================================= */
+    function openModal(title, bodyHtml, footerHtml = '', closeable = true) {
+      document.getElementById('modal-title').innerHTML = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-footer').innerHTML = footerHtml;
+      document.getElementById('modal-close-btn').style.display = closeable ? 'block' : 'none';
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    function openTorchChoiceModal(player) {
+      openModal(
+        '🔥 Torch — Choose Effect',
+        `<p class="text-slate-300 mb-3">How will you use your Torch?</p>
+         <div class="grid grid-cols-2 gap-3">
+           <button onclick="resolveTorch('power')" class="p-4 rounded-xl bg-rose-950/60 border border-rose-500/50 hover:bg-rose-900/60 text-center transition">
+             <div class="text-2xl mb-1">⚔️</div>
+             <div class="font-bold text-rose-200">+1 Power</div>
+           </button>
+           <button onclick="resolveTorch('step')" class="p-4 rounded-xl bg-emerald-950/60 border border-emerald-500/50 hover:bg-emerald-900/60 text-center transition">
+             <div class="text-2xl mb-1">👣</div>
+             <div class="font-bold text-emerald-200">+1 Step</div>
+           </button>
+         </div>`,
+        '',
+        false
+      );
+    }
+
+    function resolveTorch(choice) {
+      const p = activePlayer();
+      if (choice === 'power') {
+        p.power += 1;
+        addLog(`${p.name} used Torch for +1 Power.`, 'text-rose-300');
+      } else {
+        p.steps += 1;
+        addLog(`${p.name} used Torch for +1 Step.`, 'text-emerald-300');
+      }
+      closeModal();
+      renderAll();
+    }
+
+    function openTrashModal(player, woundsOnly, sourceName) {
+      const candidates = [
+        ...player.hand.map(c => ({ card: c, zone: 'hand' })),
+        ...player.discard.map(c => ({ card: c, zone: 'discard' }))
+      ].filter(item => !woundsOnly || item.card.id === 'wound');
+
+      if (candidates.length === 0) {
+        addLog(`${sourceName}: No eligible ${woundsOnly ? 'Wound ' : ''}cards to trash.`, 'text-slate-400');
+        return;
+      }
+
+      const cardsHtml = candidates.map(item => {
+        const sym = SYMBOLS[item.card.symbol];
+        return `
+          <button onclick="confirmTrash('${item.card.uid}', '${item.zone}')"
+            class="p-2.5 rounded-xl border ${sym.cls} text-left hover:brightness-125 transition flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-xs text-white">${sym.icon} ${item.card.name}</div>
+              <div class="text-[11px] text-slate-400">${item.card.baseText}</div>
+            </div>
+            <span class="text-[10px] uppercase px-1.5 py-0.5 rounded bg-black/50 text-slate-300">${item.zone}</span>
+          </button>
+        `;
+      }).join('');
+
+      openModal(
+        `🔥 ${sourceName} — Trash a Card`,
+        `<p class="text-slate-300 text-xs mb-2">Permanently remove a ${woundsOnly ? 'Wound' : 'card'} from your deck to make draws stronger:</p>
+         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${cardsHtml}</div>`,
+        `<button onclick="closeModal()" class="fantasy-btn-secondary px-4 py-1.5 rounded-lg text-xs">Skip</button>`,
+        true
+      );
+    }
+
+    function confirmTrash(uid, zone) {
+      const p = activePlayer();
+      const arr = zone === 'hand' ? p.hand : p.discard;
+      const idx = arr.findIndex(c => c.uid === uid);
+      if (idx !== -1) {
+        const [removed] = arr.splice(idx, 1);
+        addLog(`🔥 ${p.name} trashed ${removed.name} from ${zone}.`, 'text-orange-300');
+      }
+      closeModal();
+      renderAll();
+    }
+
+    function openDiscardModal(player, count, sourceName) {
+      if (player.hand.length === 0) return;
+      const cardsHtml = player.hand.map(c => {
+        const sym = SYMBOLS[c.symbol];
+        return `
+          <button onclick="confirmDiscard('${c.uid}')"
+            class="p-2.5 rounded-xl border ${sym.cls} text-left hover:brightness-125 transition">
+            <div class="font-bold text-xs text-white">${sym.icon} ${c.name}</div>
+            <div class="text-[11px] text-slate-400">${c.baseText}</div>
+          </button>
+        `;
+      }).join('');
+
+      openModal(
+        `✨ ${sourceName} — Discard 1 Card`,
+        `<p class="text-slate-300 text-xs mb-2">Choose a card from your hand to discard:</p>
+         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${cardsHtml}</div>`,
+        '',
+        false
+      );
+    }
+
+    function confirmDiscard(uid) {
+      const p = activePlayer();
+      const idx = p.hand.findIndex(c => c.uid === uid);
+      if (idx !== -1) {
+        const [c] = p.hand.splice(idx, 1);
+        p.discard.push(c);
+        addLog(`${p.name} discarded ${c.name}.`, 'text-slate-400');
+      }
+      closeModal();
+      renderAll();
+    }
+
+    function openFreeStoreModal() {
+      const cardsHtml = G.storeRow.map((c, idx) => {
+        const sym = SYMBOLS[c.symbol];
+        return `
+          <button onclick="claimFreeStore(${idx})"
+            class="p-3 rounded-xl border ${sym.cls} text-left hover:brightness-125 transition">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-xs text-white">${sym.icon} ${c.name}</span>
+              <span class="text-[11px] text-gold-300 font-bold">FREE (Worth ${c.cost}G)</span>
+            </div>
+            <div class="text-[11px] text-slate-300 mt-1">${c.baseText}</div>
+            ${c.combo ? `<div class="text-[11px] text-gold-300 mt-0.5">[${c.combo.req}×${SYMBOLS[c.combo.symbol].icon}]: ${c.combo.text}</div>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      openModal(
+        '⛩️ Mystic Altar — Claim Free Store Card',
+        `<div class="grid grid-cols-1 gap-2">${cardsHtml}</div>`,
+        `<button onclick="closeModal()" class="fantasy-btn-secondary px-4 py-1.5 rounded-lg text-xs">Cancel</button>`,
+        true
+      );
+    }
+
+    function claimFreeStore(idx) {
+      buyStoreCard(idx, true);
+      closeModal();
+    }
+
+    function openPileModal(which) {
+      const p = activePlayer();
+      const list = which === 'deck'
+        ? [...p.deck].sort((a, b) => a.name.localeCompare(b.name))
+        : [...p.discard].reverse();
+
+      const title = which === 'deck'
+        ? `🃏 ${p.name}'s Draw Deck (${p.deck.length}) — Sorted Alphabetically`
+        : `♻️ ${p.name}'s Discard Pile (${p.discard.length})`;
+
+      const body = list.length === 0
+        ? `<p class="text-slate-400 italic">This pile is empty.</p>`
+        : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${list.map(c => {
+              const sym = SYMBOLS[c.symbol];
+              return `
+                <div class="p-2.5 rounded-xl border ${sym.cls}">
+                  <div class="font-bold text-xs text-white flex items-center justify-between">
+                    <span>${sym.icon} ${c.name}</span>
+                  </div>
+                  <div class="text-[11px] text-slate-300 mt-0.5">${c.baseText}</div>
+                  ${c.combo ? `<div class="text-[10px] text-gold-300 mt-0.5">[${c.combo.req}×${SYMBOLS[c.combo.symbol].icon}]: ${c.combo.text}</div>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>`;
+
+      openModal(title, body, `<button onclick="closeModal()" class="fantasy-btn-secondary px-4 py-1.5 rounded-lg text-xs">Close</button>`, true);
+    }
+
+    function openRulesModal() {
+      openModal(
+        '📜 How to Play — Delve & Deck',
+        `<div class="space-y-3 text-xs sm:text-sm leading-relaxed text-slate-300">
+          <div>
+            <h4 class="font-serif font-bold text-gold-300 mb-1">1. Deck-Building & Snowballing</h4>
+            <p>Each turn you draw <strong>5 cards</strong> and get <strong>1 Free Step</strong>. Play cards in any order to generate <strong>Gold (G)</strong>, <strong>Power (P)</strong>, <strong>Steps (S)</strong>, and <strong>Block (B)</strong>. Buy stronger cards from the <strong>Store</strong> (they go to your Discard) or spend <strong>3G anytime to Draw 1 Card</strong>.</p>
+          </div>
+          <div>
+            <h4 class="font-serif font-bold text-gold-300 mb-1">2. Symbol Combos & Retroactive Triggers</h4>
+            <p>Class cards carry a symbol (🛡️ Shield, 🗡️ Dagger, ☀️ Sun, ✨ Star). Having 1 or 2 <em>other</em> matching symbols in play triggers <strong>[1×] Combo</strong> or <strong>[2×] Mastery</strong> bonuses—even retroactively if you play the matching symbol later in the same turn! <strong>Boss Treasures</strong> have a 🌟 <strong>Wild</strong> symbol that counts as all 4 classes.</p>
+          </div>
+          <div>
+            <h4 class="font-serif font-bold text-gold-300 mb-1">3. The 5×5 Dungeon & Combat</h4>
+            <p>Click any highlighted adjacent tile to spend 1 Step and explore. The <strong>Floor Boss</strong> always hides in <strong>Rows 4–5</strong>. Spend Power to damage enemies on your tile (or adjacent revealed enemies with 🎯 Ranged Power). If an enemy survives on your tile when you click <strong>End Turn</strong>, it flips a card from its <strong>Attack Deck</strong>!</p>
+          </div>
+          <div>
+            <h4 class="font-serif font-bold text-gold-300 mb-1">4. Multiplayer Synergy</h4>
+            <p>Enemies scale with party size. Heroes on the same tile fight together! <strong>Knights</strong> automatically intercept damage for allies on their tile with leftover Block, and <strong>Clerics</strong> can heal or revive allies within 1 tile.</p>
+          </div>
+        </div>`,
+        `<button onclick="closeModal()" class="fantasy-btn px-5 py-1.5 rounded-lg text-xs">Got It!</button>`,
+        true
+      );
+    }
+
+    function openVictoryModal(treasure) {
+      openModal(
+        '🏆 DUNGEON CONQUERED!',
+        `<div class="text-center space-y-3 py-2">
+          <div class="text-5xl">🐉⚔️👑</div>
+          <h4 class="font-serif text-xl font-bold text-gold-300">You defeated the Abyssal Dragon!</h4>
+          <p class="text-slate-300">Cleared all 3 Dungeon Floors in <strong>${G.turnNumber} turns</strong> and claimed <strong>${treasure.name}</strong>.</p>
+          <p class="text-xs text-slate-400">You can keep delving into Endless Floor 4+ or start a fresh expedition.</p>
+        </div>`,
+        `<button onclick="closeModal(); descendFloor();" class="fantasy-btn-secondary px-4 py-2 rounded-xl text-xs font-bold">Continue Endless (Floor 4)</button>
+         <button onclick="resetToSetup()" class="fantasy-btn px-5 py-2 rounded-xl text-xs font-bold">New Expedition</button>`,
+        true
+      );
+    }
+
+    function openGameOverModal() {
+      openModal(
+        '💀 EXPEDITION FALLEN',
+        `<div class="text-center space-y-3 py-2">
+          <div class="text-5xl">🕯️💀</div>
+          <h4 class="font-serif text-xl font-bold text-red-400">The Darkness Claims Your Party</h4>
+          <p class="text-slate-300">Reached <strong>Floor ${G.floor}</strong> (Turn ${G.turnNumber}).</p>
+        </div>`,
+        `<button onclick="resetToSetup()" class="fantasy-btn px-6 py-2 rounded-xl text-xs font-bold">Try Again</button>`,
+        false
+      );
+    }
+
+    function resetToSetup() {
+      closeModal();
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('setup-screen').classList.remove('hidden');
+      renderSetup();
+    }
+
+    /* =======================================================================
+     * 12. RENDERING ENGINE
+     * ======================================================================= */
+    function addLog(text, colorClass = 'text-slate-300') {
+      if (!G) return;
+      G.log.unshift({ text, colorClass, turn: G.turnNumber });
+      if (G.log.length > 60) G.log.pop();
+    }
+
+    function showToast(msg, tone = 'gold') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const cls = tone === 'red'
+        ? 'bg-red-950/95 border-red-500 text-red-200'
+        : 'bg-obsidian-900/95 border-gold-400 text-gold-300';
+      el.className = `px-4 py-2 rounded-xl border text-xs font-bold shadow-2xl ${cls} transition-all duration-300`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2100);
+    }
+
+    function renderAll() {
+      if (!G) return;
+      renderHUD();
+      renderDungeonGrid();
+      renderTilePanel();
+      renderEnemyAttackCallout();
+      renderStore();
+      renderLog();
+      renderPlayedAndHand();
+    }
+
+    function renderHUD() {
+      const p = activePlayer();
+      document.getElementById('hud-floor').textContent = G.floor;
+      document.getElementById('hud-player-icon').textContent = p.icon;
+      document.getElementById('hud-player-name').textContent = p.name;
+      document.getElementById('hud-player-class').textContent = p.className;
+
+      const hpPct = Math.max(0, Math.round((p.hp / p.maxHp) * 100));
+      document.getElementById('hud-hp-bar').style.width = hpPct + '%';
+      document.getElementById('hud-hp-text').textContent = `${p.hp}/${p.maxHp}`;
+
+      document.getElementById('hud-deck-count').textContent = p.deck.length;
+      document.getElementById('hud-discard-count').textContent = p.discard.length;
+
+      document.getElementById('res-gold').textContent = p.gold;
+      document.getElementById('res-power').textContent = p.power;
+      document.getElementById('res-steps').textContent = p.steps;
+      document.getElementById('res-block').textContent = p.block;
+
+      const rangedBadge = document.getElementById('res-ranged-badge');
+      if (p.rangedPower > 0) {
+        rangedBadge.classList.remove('hidden');
+        rangedBadge.textContent = `🎯${p.rangedPower}`;
+      } else {
+        rangedBadge.classList.add('hidden');
+      }
+
+      // Draw (3G) button state
+      document.getElementById('btn-draw-gold').disabled = G.gameOver || p.gold < 3;
+      document.getElementById('btn-end-turn').disabled = G.gameOver;
+
+      // Descend button
+      const descBtn = document.getElementById('btn-descend');
+      if (G.bossDefeated) {
+        descBtn.classList.remove('hidden');
+        descBtn.textContent = `⬇️ Descend to Floor ${G.floor + 1}`;
+      } else {
+        descBtn.classList.add('hidden');
+      }
+
+      // Active symbols badge counter
+      const symCounts = { shield: 0, dagger: 0, sun: 0, star: 0 };
+      p.played.forEach(c => {
+        if (c.symbol === 'wild') {
+          symCounts.shield++; symCounts.dagger++; symCounts.sun++; symCounts.star++;
+        } else if (symCounts[c.symbol] !== undefined) {
+          symCounts[c.symbol]++;
+        }
+      });
+      const symHtml = Object.entries(symCounts)
+        .filter(([, cnt]) => cnt > 0)
+        .map(([k, cnt]) => `<span class="px-1.5 py-0.5 rounded-md border text-[11px] font-bold ${SYMBOLS[k].badge}">${SYMBOLS[k].icon}×${cnt}</span>`)
+        .join('');
+      document.getElementById('hud-symbols').innerHTML = symHtml;
+
+      // Boss status pill
+      const bTile = G.grid[G.bossCoords.row][G.bossCoords.col];
+      const bStatus = document.getElementById('dungeon-boss-status');
+      if (G.bossDefeated) {
+        bStatus.textContent = '🏆 Boss Defeated — Stairs Open!';
+        bStatus.className = 'text-[11px] px-2 py-0.5 rounded-full bg-gold-500/20 border border-gold-400 text-gold-300 font-semibold';
+      } else if (bTile.revealed) {
+        bStatus.textContent = `🔥 Boss Found: ${bTile.enemy.name} (${bTile.enemy.hp} HP)`;
+        bStatus.className = 'text-[11px] px-2 py-0.5 rounded-full bg-red-950/80 border border-red-500/60 text-red-300 font-semibold';
+      } else {
+        bStatus.textContent = 'Boss Lurks in Rows 4–5';
+        bStatus.className = 'text-[11px] px-2 py-0.5 rounded-full bg-obsidian-800 border border-obsidian-600 text-slate-300';
+      }
+
+      // Multiplayer Party Strip
+      const strip = document.getElementById('party-strip');
+      if (G.players.length > 1) {
+        strip.classList.remove('hidden');
+        strip.innerHTML = G.players.map((pl, idx) => {
+          const isCur = idx === G.activeIdx;
+          return `
+            <div class="px-2.5 py-1 rounded-lg border text-xs flex items-center gap-2 shrink-0 ${
+              isCur ? 'bg-gold-500/15 border-gold-400 text-white' : 'bg-obsidian-900 border-obsidian-700 text-slate-400'
+            } ${pl.downed ? 'opacity-50 line-through' : ''}">
+              <span>${pl.icon}</span>
+              <span class="font-bold">${pl.name}</span>
+              <span class="text-rose-300">❤️${pl.hp}/${pl.maxHp}</span>
+              ${pl.block > 0 ? `<span class="text-sky-300">🛡️${pl.block}</span>` : ''}
+            </div>
+          `;
+        }).join('');
+      } else {
+        strip.classList.add('hidden');
+      }
+
+      document.getElementById('turn-counter').textContent = `Turn ${G.turnNumber}`;
+    }
+
+    function renderDungeonGrid() {
+      const gridEl = document.getElementById('dungeon-grid');
+      const p = activePlayer();
+      gridEl.innerHTML = '';
+
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          const tile = G.grid[r][c];
+          const isAdj = isOrthogonallyAdjacent(p.row, p.col, r, c);
+          const canMove = isAdj && p.steps > 0;
+          const isRangedTarget = isAdj && tile.revealed && (tile.type === 'creature' || tile.type === 'boss') && !tile.cleared && p.rangedPower > 0 && p.steps === 0;
+          const isSelected = G.selectedTile && G.selectedTile.row === r && G.selectedTile.col === c;
+          const playersHere = G.players.filter(pl => pl.row === r && pl.col === c);
+
+          let bgCls = 'bg-obsidian-800/90 border-obsidian-700';
+          let contentHtml = '';
+
+          if (!tile.revealed) {
+            bgCls = 'tile-hidden border-obsidian-700/80';
+            const isBossZone = r >= 3;
+            contentHtml = `
+              <div class="flex flex-col items-center justify-center h-full text-slate-500">
+                <span class="text-lg sm:text-xl opacity-60">${isBossZone ? '☠️' : '❓'}</span>
+                <span class="text-[9px] uppercase tracking-wider opacity-60 mt-0.5">${isBossZone ? 'Deep' : 'Unseen'}</span>
+              </div>
+            `;
+          } else if (tile.type === 'entrance') {
+            bgCls = 'bg-gradient-to-br from-slate-800 to-obsidian-900 border-gold-500/40';
+            contentHtml = `
+              <div class="flex flex-col items-center justify-center h-full">
+                <span class="text-lg sm:text-xl">🚪</span>
+                <span class="text-[10px] font-bold text-gold-300 mt-0.5">Entrance</span>
+              </div>
+            `;
+          } else if (tile.type === 'safe') {
+            bgCls = 'bg-gradient-to-br from-emerald-950/50 to-obsidian-900 border-emerald-700/40';
+            contentHtml = `
+              <div class="flex flex-col items-center justify-center h-full">
+                <span class="text-lg sm:text-xl">🕯️</span>
+                <span class="text-[10px] text-emerald-300 font-medium text-center leading-tight">Safe<br/>(+2 HP)</span>
+              </div>
+            `;
+          } else if (tile.type === 'trap') {
+            bgCls = tile.triggered
+              ? 'bg-obsidian-900/70 border-obsidian-700 opacity-75'
+              : 'bg-amber-950/50 border-amber-600/60';
+            contentHtml = `
+              <div class="flex flex-col items-center justify-center h-full">
+                <span class="text-lg sm:text-xl">${tile.trap.icon}</span>
+                <span class="text-[9px] text-amber-300 font-semibold text-center leading-tight">${tile.trap.name}</span>
+                ${tile.triggered ? '<span class="text-[8px] text-slate-500 uppercase">Sprung</span>' : ''}
+              </div>
+            `;
+          } else if (tile.type === 'shrine') {
+            bgCls = tile.used
+              ? 'bg-obsidian-900/70 border-obsidian-700 opacity-70'
+              : 'bg-gradient-to-br from-teal-950/60 to-obsidian-900 border-teal-500/50';
+            contentHtml = `
+              <div class="flex flex-col items-center justify-center h-full">
+                <span class="text-lg sm:text-xl">${tile.shrine.icon}</span>
+                <span class="text-[9px] text-teal-200 font-semibold text-center leading-tight px-0.5">${tile.shrine.name}</span>
+                ${tile.used ? '<span class="text-[8px] text-slate-500 uppercase">Used</span>' : '<span class="text-[8px] text-teal-400 uppercase font-bold">Active</span>'}
+              </div>
+            `;
+          } else if (tile.type === 'creature' || tile.type === 'boss') {
+            const e = tile.enemy;
+            if (tile.cleared) {
+              bgCls = 'bg-obsidian-900/60 border-obsidian-700/60 opacity-65';
+              contentHtml = `
+                <div class="flex flex-col items-center justify-center h-full">
+                  <span class="text-base opacity-50">${e.icon}</span>
+                  <span class="text-[9px] text-slate-400 font-semibold">Cleared</span>
+                </div>
+              `;
+            } else {
+              bgCls = e.isBoss
+                ? 'bg-gradient-to-br from-red-950/90 via-rose-950/60 to-obsidian-900 border-red-500/80 shadow-[0_0_14px_rgba(239,68,68,0.3)]'
+                : 'bg-gradient-to-br from-rose-950/60 to-obsidian-900 border-rose-500/50';
+              contentHtml = `
+                <div class="flex flex-col items-center justify-between h-full py-0.5">
+                  <div class="w-full flex items-center justify-between px-1 text-[9px] font-bold">
+                    <span class="text-rose-300">❤️${e.hp}</span>
+                    ${e.armor > 0 ? `<span class="text-sky-300">🛡️${e.armor}</span>` : `<span class="text-amber-300">⚔️${e.baseAtk}</span>`}
+                  </div>
+                  <span class="text-lg sm:text-2xl leading-none">${e.icon}</span>
+                  <span class="text-[9px] font-bold ${e.isBoss ? 'text-red-300' : 'text-rose-200'} truncate w-full text-center px-0.5">${e.name}</span>
+                </div>
+              `;
+            }
+          }
+
+          // Player tokens overlay
+          const tokensHtml = playersHere.length > 0
+            ? `<div class="absolute bottom-1 right-1 flex -space-x-1">
+                ${playersHere.map(pl => `
+                  <span title="${pl.name} (${pl.className})"
+                    class="w-5 h-5 sm:w-6 sm:h-6 rounded-full ${pl.tokenBg} border-2 ${pl.id === G.activeIdx ? 'border-gold-300 scale-110 z-10' : 'border-obsidian-950'} flex items-center justify-center text-[10px] sm:text-xs shadow-md">
+                    ${pl.icon}
+                  </span>
+                `).join('')}
+              </div>`
+            : '';
+
+          const div = document.createElement('button');
+          div.id = `tile-${r}-${c}`;
+          div.onclick = () => clickTile(r, c);
+          div.className = `dungeon-tile relative aspect-square rounded-xl border p-1 flex flex-col justify-between overflow-hidden text-left ${bgCls} ${
+            canMove ? 'tile-movable' : ''
+          } ${isRangedTarget ? 'tile-ranged-target' : ''} ${isSelected ? 'tile-selected' : ''} ${tile.justFlipped ? 'anim-flip' : ''}`;
+
+          div.innerHTML = contentHtml + tokensHtml;
+          gridEl.appendChild(div);
+        }
+      }
+    }
+
+    function renderTilePanel() {
+      const panel = document.getElementById('tile-panel');
+      const p = activePlayer();
+      const { row, col } = G.selectedTile || { row: p.row, col: p.col };
+      const tile = G.grid[row][col];
+      const onTile = (p.row === row && p.col === col);
+      const isAdj = isOrthogonallyAdjacent(p.row, p.col, row, col);
+
+      if (!tile.revealed) {
+        panel.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-serif text-sm font-bold text-slate-300">❓ Unexplored Room (${row + 1}, ${col + 1})</h3>
+              <p class="text-xs text-slate-400 mt-1">${isAdj ? 'Spend 1 Step to enter and flip this tile.' : 'Move closer to explore this room.'}</p>
+            </div>
+            ${isAdj && p.steps > 0 ? `<button onclick="movePlayerTo(${row}, ${col})" class="fantasy-btn px-3 py-1.5 rounded-xl text-xs">Move Here (1S)</button>` : ''}
+          </div>
+        `;
+        return;
+      }
+
+      if ((tile.type === 'creature' || tile.type === 'boss') && !tile.cleared) {
+        const e = tile.enemy;
+        const hpPct = Math.round((e.hp / e.maxHp) * 100);
+        const canMelee = onTile && p.power > 0;
+        const canRanged = !onTile && isAdj && p.rangedPower > 0;
+        const availP = onTile ? p.power : (isAdj ? p.rangedPower : 0);
+        const deckRem = e.isBoss ? e.attackDeck.length : G.creatureAttackDeck.length;
+
+        panel.innerHTML = `
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-11 h-11 rounded-xl ${e.isBoss ? 'bg-red-950 border-red-500' : 'bg-rose-950/70 border-rose-500/50'} border flex items-center justify-center text-2xl">${e.icon}</div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <h3 class="font-serif text-sm font-bold ${e.isBoss ? 'text-red-300' : 'text-white'}">${e.name}</h3>
+                  ${e.isBoss ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-red-600/30 border border-red-500/50 text-red-200 font-bold">BOSS</span>' : ''}
+                </div>
+                <div class="text-xs text-slate-400 flex items-center gap-2.5 mt-0.5">
+                  <span>⚔️ Base Atk: <strong class="text-amber-300">${e.baseAtk}</strong></span>
+                  <span>🛡️ Armor: <strong class="text-sky-300">${e.armor}</strong></span>
+                  <span>🃏 Deck: <strong class="text-slate-200">${deckRem}</strong></span>
+                </div>
+              </div>
+            </div>
+            <div class="text-right text-[11px] text-amber-300">
+              Bounty:<br/><strong>+${e.bountyGold}G${e.bountyDraw ? ', Draw 1' : ''}${e.isBoss ? ' + 🌟' : ''}</strong>
+            </div>
+          </div>
+
+          <!-- Enemy HP Bar -->
+          <div class="mb-3">
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-rose-300 font-bold">HP: ${e.hp} / ${e.maxHp}</span>
+              ${e.isBoss && e.enrageCount > 0 ? `<span class="text-red-400 font-bold">🔥 Enraged +${e.enrageCount}</span>` : ''}
+            </div>
+            <div class="w-full h-2.5 bg-obsidian-950 rounded-full overflow-hidden border border-red-900/60">
+              <div class="h-full bg-gradient-to-r from-red-600 to-rose-400 transition-all duration-300" style="width:${hpPct}%"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            ${canMelee || canRanged ? `
+              <button onclick="attackEnemyOnTile(${row}, ${col}, false)" class="fantasy-btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold">
+                ${canRanged ? '🎯' : '⚔️'} Strike (1P)
+              </button>
+              <button onclick="attackEnemyOnTile(${row}, ${col}, true)" class="fantasy-btn px-3.5 py-1.5 rounded-xl text-xs font-bold flex-1">
+                ${canRanged ? '🎯 Ranged Burst' : '⚔️ Unleash All Power'} (${availP}P)
+              </button>
+            ` : `
+              <div class="text-xs text-slate-400 italic">
+                ${onTile ? 'Play cards to generate Power (P) to attack.' : (isAdj ? 'Move onto this tile (1S) or play a Ranged card to attack.' : 'Move adjacent or onto this tile to fight.')}
+              </div>
+            `}
+          </div>
+        `;
+        return;
+      }
+
+      if (tile.type === 'shrine') {
+        panel.innerHTML = `
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">${tile.shrine.icon}</span>
+              <div>
+                <h3 class="font-serif text-sm font-bold text-teal-200">${tile.shrine.name}</h3>
+                <p class="text-xs text-slate-400">${tile.shrine.desc}</p>
+              </div>
+            </div>
+            ${!tile.used && onTile
+              ? `<button onclick="activateShrine(${row}, ${col})" class="fantasy-btn px-3.5 py-1.5 rounded-xl text-xs shrink-0">Use Shrine</button>`
+              : `<span class="text-xs text-slate-500 font-semibold">${tile.used ? 'Depleted' : 'Move here'}</span>`
+            }
+          </div>
+        `;
+        return;
+      }
+
+      // Entrance, Safe, Cleared, or Sprung Trap
+      let title = '🚪 Dungeon Entrance', desc = 'Starting sanctum of this floor.';
+      if (tile.type === 'safe') { title = '🕯️ Safe Passage'; desc = 'A quiet corridor. Ending your turn here heals +2 HP.'; }
+      if (tile.type === 'trap') { title = `${tile.trap.icon} ${tile.trap.name}`; desc = 'This trap has already been sprung.'; }
+      if (tile.cleared) { title = `🏆 Cleared Room`; desc = `${tile.enemy.name} lies defeated here.`; }
+
+      panel.innerHTML = `
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-serif text-sm font-bold text-gold-300">${title}</h3>
+            <p class="text-xs text-slate-400 mt-0.5">${desc}</p>
+          </div>
+          ${isAdj && p.steps > 0 ? `<button onclick="movePlayerTo(${row}, ${col})" class="fantasy-btn-secondary px-3 py-1.5 rounded-xl text-xs">Move (1S)</button>` : ''}
+        </div>
+      `;
+    }
+
+    function renderEnemyAttackCallout() {
+      const box = document.getElementById('enemy-attack-callout');
+      if (!G.lastEnemyAttack) {
+        box.classList.add('hidden');
+        return;
+      }
+      const a = G.lastEnemyAttack;
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-red-400 font-bold">Enemy Attack Card Flipped</div>
+            <div class="font-serif text-sm font-bold text-white mt-0.5">
+              ${a.enemyIcon} ${a.enemyName}: <span class="text-amber-300">${a.card.icon} ${a.card.name}</span>
+            </div>
+            <div class="text-xs text-red-200 mt-0.5">${a.card.desc} — <strong>${a.rawDmg} Raw Dmg</strong></div>
+            <div class="text-[11px] text-slate-300 mt-0.5">${a.summary}</div>
+          </div>
+          <button onclick="G.lastEnemyAttack=null; renderEnemyAttackCallout();" class="text-slate-400 hover:text-white text-xs px-1">✕</button>
+        </div>
+      `;
+    }
+
+    function renderStore() {
+      const p = activePlayer();
+      document.getElementById('store-deck-count').textContent = G.storeDeck.length;
+      const container = document.getElementById('store-grid');
+      container.innerHTML = '';
+
+      G.storeRow.forEach((card, idx) => {
+        const sym = SYMBOLS[card.symbol];
+        const canAfford = !G.gameOver && p.gold >= card.cost;
+        const btn = document.createElement('button');
+        btn.onclick = () => buyStoreCard(idx, false);
+        btn.className = `game-card store-card w-full text-left p-2 rounded-xl border ${sym.cls} ${
+          canAfford ? 'cursor-pointer' : 'opacity-65 card-disabled'
+        }`;
+
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-bold text-xs text-white flex items-center gap-1.5 truncate">
+              <span>${sym.icon}</span>
+              <span class="truncate">${card.name}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold shrink-0 ${
+              canAfford ? 'bg-amber-500 text-obsidian-950' : 'bg-obsidian-950 text-amber-400/70 border border-amber-500/30'
+            }">🪙 ${card.cost}G</span>
+          </div>
+          <div class="text-[11px] text-slate-200 mt-1 leading-snug">${card.baseText}</div>
+          ${card.combo ? `
+            <div class="text-[10px] text-gold-300 mt-0.5 font-medium">
+              <span class="px-1 py-0.2 rounded bg-black/40 border border-gold-500/30 mr-1">${card.combo.req}×${SYMBOLS[card.combo.symbol].icon}</span>${card.combo.text}
+            </div>
+          ` : ''}
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    function renderLog() {
+      const el = document.getElementById('combat-log');
+      el.innerHTML = G.log.map(entry => `
+        <div class="${entry.colorClass} leading-snug border-b border-obsidian-800/60 pb-0.5">
+          <span class="text-slate-600 text-[10px] mr-1">[T${entry.turn}]</span>${entry.text}
+        </div>
+      `).join('');
+    }
+
+    function renderPlayedAndHand() {
+      const p = activePlayer();
+
+      // Played Mini-Strip
+      const strip = document.getElementById('played-strip');
+      if (p.played.length === 0) {
+        strip.innerHTML = `<span class="text-slate-600 italic">No cards played yet this turn</span>`;
+      } else {
+        strip.innerHTML = p.played.map(c => {
+          const sym = SYMBOLS[c.symbol];
+          return `
+            <span class="px-2 py-0.5 rounded-md border ${sym.badge} inline-flex items-center gap-1 shrink-0 font-medium">
+              <span>${sym.icon}</span><span>${c.name}</span>${c.comboTriggered ? '<span class="text-gold-300">⚡</span>' : ''}
+            </span>
+          `;
+        }).join('');
+      }
+
+      // Play All Coins button
+      const hasCoins = p.hand.some(c => c.isBasicCoin);
+      document.getElementById('btn-play-coins').disabled = G.gameOver || !hasCoins;
+
+      // Player Hand
+      const handEl = document.getElementById('hand-container');
+      handEl.innerHTML = '';
+
+      if (p.hand.length === 0) {
+        handEl.innerHTML = `
+          <div class="w-full flex items-center justify-center text-xs text-slate-500 italic py-8">
+            Your hand is empty. Buy cards from the Store, spend 3G to Draw, or click End Turn.
+          </div>
+        `;
+        return;
+      }
+
+      p.hand.forEach(card => {
+        const sym = SYMBOLS[card.symbol];
+        const comboReady = isCardComboReady(p, card);
+
+        const el = document.createElement('button');
+        el.onclick = () => playCard(card.uid);
+        el.className = `game-card hand-card w-[152px] sm:w-[164px] shrink-0 rounded-xl border-2 p-2.5 flex flex-col justify-between text-left ${sym.cls} ${
+          card.unplayable ? 'card-unplayable opacity-75 cursor-not-allowed' : 'cursor-pointer'
+        } ${comboReady ? 'combo-ready-glow border-gold-300' : ''}`;
+
+        el.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="text-sm">${sym.icon}</span>
+              ${card.isTreasure ? '<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-600/40 text-amber-200 border border-amber-400/50">Treasure</span>' : ''}
+              ${comboReady ? '<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-gold-400 text-obsidian-950">⚡ Ready</span>' : ''}
+            </div>
+            <div class="font-serif font-bold text-xs text-white leading-tight mb-1.5">${card.name}</div>
+            <div class="text-[11px] text-slate-200 leading-snug">${card.baseText}</div>
+          </div>
+
+          ${card.combo ? `
+            <div class="mt-2 pt-1.5 border-t border-white/10 text-[10px] leading-snug ${comboReady ? 'text-gold-300 font-semibold' : 'text-slate-400'}">
+              <span class="font-bold">[${card.combo.req}×${SYMBOLS[card.combo.symbol].icon}]</span> ${card.combo.text}
+            </div>
+          ` : `
+            <div class="mt-2 pt-1 border-t border-white/5 text-[9px] uppercase tracking-wider text-slate-500">
+              ${card.unplayable ? 'Curse / Dead Card' : (card.isTreasure ? 'Wild Symbol' : sym.name)}
+            </div>
+          `}
+        `;
+        handEl.appendChild(el);
+      });
+    }
+
+    // Boot Setup Screen on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSetup();
+    });
+  </script>
+</body>
+</html>
