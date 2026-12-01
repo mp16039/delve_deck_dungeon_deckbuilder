@@ -92,13 +92,20 @@
       transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     }
     .tile-hidden {
-      background: repeating-linear-gradient(
-        135deg,
-        #131926,
-        #131926 8px,
-        #171f2f 8px,
-        #171f2f 16px
-      );
+      background:
+        radial-gradient(circle at 50% 50%, rgba(232, 185, 84, 0.16), transparent 55%),
+        repeating-linear-gradient(45deg, rgba(232, 185, 84, 0.09) 0 1px, transparent 1px 12px),
+        repeating-linear-gradient(-45deg, rgba(232, 185, 84, 0.09) 0 1px, transparent 1px 12px),
+        linear-gradient(160deg, #1d1530, #0e0b18);
+      box-shadow: inset 0 0 0 3px #0e0b18, inset 0 0 0 4px rgba(232, 185, 84, 0.35);
+    }
+    .tile-hidden.tile-deep {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.18), transparent 55%),
+        repeating-linear-gradient(45deg, rgba(239, 68, 68, 0.08) 0 1px, transparent 1px 12px),
+        repeating-linear-gradient(-45deg, rgba(239, 68, 68, 0.08) 0 1px, transparent 1px 12px),
+        linear-gradient(160deg, #2a1218, #110a0e);
+      box-shadow: inset 0 0 0 3px #110a0e, inset 0 0 0 4px rgba(239, 68, 68, 0.35);
     }
     .tile-movable {
       border-color: #e8b954 !important;
@@ -176,6 +183,291 @@
       opacity: 0.4;
       cursor: not-allowed;
     }
+
+    /* =======================================================================
+     * PREMIUM CARD FRAMES
+     * Every size is set in em, so one font-size scales the whole card.
+     * ======================================================================= */
+    .pcard {
+      --fs: 11px;
+      --frame: linear-gradient(145deg, #f0d2a8 0%, #a87a4a 28%, #4a3220 52%, #d9b385 78%, #6b4a2c 100%);
+      --accent: 214, 167, 106;
+      --art: #1a140e;
+      font-size: var(--fs);
+      line-height: 1.25;
+      width: 13em;
+      height: 18.6em;
+      flex-shrink: 0;
+      position: relative;
+      padding: 0.42em;
+      border-radius: 0.95em;
+      background: var(--frame);
+      box-shadow:
+        0 0.45em 1.1em rgba(0, 0, 0, 0.65),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+        inset 0 0 0 0.16em rgba(0, 0, 0, 0.35);
+      text-align: left;
+      user-select: none;
+      transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.18s ease, filter 0.18s ease;
+      font-family: 'Inter', sans-serif;
+      color: #efe7d4;
+    }
+    .pcard .pc-inner {
+      position: relative;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      border-radius: 0.62em;
+      overflow: hidden;
+      background:
+        radial-gradient(120% 60% at 50% 0%, rgba(var(--accent), 0.16), transparent 60%),
+        linear-gradient(180deg, #181c26 0%, #0e1118 100%);
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.85), inset 0 0 0 0.14em rgba(255, 255, 255, 0.07);
+    }
+
+    /* Faction metals */
+    .pc-shield  { --frame: linear-gradient(145deg, #eef3fb 0%, #8aa3c8 24%, #2b3f63 50%, #c9d6ea 74%, #4b6390 100%); --accent: 96, 150, 240;  --art: #0d1628; }
+    .pc-dagger  { --frame: linear-gradient(145deg, #d8f7e8 0%, #3fa57c 24%, #0f3b2c 50%, #9ee0c0 74%, #1f6b50 100%); --accent: 52, 211, 153;  --art: #0b1d17; }
+    .pc-sun     { --frame: linear-gradient(145deg, #fff4cf 0%, #e0ad42 24%, #7a5212 50%, #f7d77a 74%, #a0701c 100%); --accent: 251, 191, 36;  --art: #1f160a; }
+    .pc-star    { --frame: linear-gradient(145deg, #f1e4ff 0%, #a97ae8 24%, #3c1f6b 50%, #d7bbff 74%, #5e3599 100%); --accent: 192, 132, 252; --art: #170e26; }
+    .pc-neutral { --frame: linear-gradient(145deg, #f3dcb8 0%, #b0834f 24%, #4a3220 50%, #dcb98b 74%, #7a5634 100%); --accent: 214, 167, 106; --art: #1a140e; }
+    .pc-wound   { --frame: linear-gradient(145deg, #f3b4b4 0%, #a32222 24%, #3a0a0a 50%, #d46a6a 74%, #6e1414 100%); --accent: 239, 68, 68;   --art: #1d0808; }
+    .pc-wild    {
+      --frame: conic-gradient(from 210deg, #ffd27a, #ff7aa8, #b98bff, #6fd3ff, #8cffc1, #ffe07a, #ffd27a);
+      --accent: 255, 196, 120; --art: #1b1020;
+    }
+
+    /* Header: cost gem and name plaque */
+    .pc-head { display: flex; align-items: center; gap: 0.32em; padding: 0.38em 0.4em 0.3em; }
+    .pc-cost {
+      width: 2.15em; height: 2.15em; flex-shrink: 0;
+      display: grid; place-items: center;
+      border-radius: 50%;
+      font-family: 'Cinzel', serif; font-weight: 800; font-size: 1em; color: #241703;
+      background: radial-gradient(circle at 35% 30%, #fff7d6 0%, #f4c24a 38%, #9a6612 100%);
+      box-shadow: 0 0 0 0.11em #2a1d08, 0 0 0 0.21em #e8c36a, 0 0.15em 0.4em rgba(0, 0, 0, 0.7);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .pc-cost.pc-cost-free { background: radial-gradient(circle at 35% 30%, #f2f4f8 0%, #9aa3b5 40%, #3c4354 100%); color: #11141b; box-shadow: 0 0 0 0.11em #1a1e27, 0 0 0 0.21em #aeb6c6, 0 0.15em 0.4em rgba(0, 0, 0, 0.7); }
+    .pc-cost.pc-cost-short { background: radial-gradient(circle at 35% 30%, #ffd2d2 0%, #c24040 42%, #4a0c0c 100%); color: #fff1f1; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5); }
+    .pc-name {
+      flex: 1; min-width: 0;
+      font-family: 'Cinzel', serif; font-weight: 700; font-size: 0.9em; line-height: 1.08;
+      color: #fbf1d6; text-shadow: 0 1px 0 #000, 0 0 0.6em rgba(var(--accent), 0.35);
+      padding: 0.3em 0.45em;
+      border-radius: 0.3em;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02));
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 -0.1em 0 rgba(0, 0, 0, 0.4);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .pc-name.pc-long { font-size: 0.76em; white-space: normal; }
+
+    /* Art window */
+    .pc-art {
+      position: relative;
+      margin: 0 0.4em;
+      height: 7.4em;
+      border-radius: 0.38em;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(var(--accent), 0.55) 0%, rgba(var(--accent), 0.14) 38%, transparent 68%),
+        radial-gradient(circle at 50% 120%, rgba(0, 0, 0, 0.8), transparent 60%),
+        var(--art);
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.9), inset 0 0 1.4em rgba(0, 0, 0, 0.85), 0 0 0 0.12em rgba(var(--accent), 0.45);
+    }
+    .pc-art::before {
+      content: ''; position: absolute; inset: 0;
+      background:
+        repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.055) 0 1px, transparent 1px 0.85em),
+        repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 255, 255, 0.035) 0deg 4deg, transparent 4deg 15deg);
+    }
+    .pc-art .pc-glyph {
+      position: absolute; inset: 0; margin: auto;
+      width: 6.1em; height: 6.1em;
+      filter: drop-shadow(0 0.25em 0.3em rgba(0, 0, 0, 0.75)) drop-shadow(0 0 0.7em rgba(var(--accent), 0.35));
+    }
+    .pc-corner { position: absolute; width: 1.1em; height: 1.1em; border-color: rgba(var(--accent), 0.75); border-style: solid; border-width: 0; }
+    .pc-corner.tl { top: 0.3em; left: 0.3em; border-top-width: 1px; border-left-width: 1px; }
+    .pc-corner.tr { top: 0.3em; right: 0.3em; border-top-width: 1px; border-right-width: 1px; }
+    .pc-corner.bl { bottom: 0.3em; left: 0.3em; border-bottom-width: 1px; border-left-width: 1px; }
+    .pc-corner.br { bottom: 0.3em; right: 0.3em; border-bottom-width: 1px; border-right-width: 1px; }
+    .pc-ribbon {
+      position: absolute; top: 0.45em; right: 0.45em; z-index: 2;
+      padding: 0.18em 0.5em; border-radius: 0.25em;
+      font-size: 0.62em; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+      color: #1d1406; background: linear-gradient(180deg, #ffe8a8, #e0a93a);
+      box-shadow: 0 0.1em 0.3em rgba(0, 0, 0, 0.6);
+    }
+    .pc-ribbon.pc-ribbon-zone { left: 0.45em; right: auto; color: #e8edf6; background: rgba(8, 10, 16, 0.82); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); }
+
+    /* Type line */
+    .pc-type {
+      display: flex; align-items: center; gap: 0.35em;
+      margin: 0.32em 0.4em 0;
+      padding: 0.2em 0.42em;
+      border-radius: 0.22em;
+      font-size: 0.62em; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase;
+      color: #d9cfb6;
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.25));
+      box-shadow: inset 0 0 0 1px rgba(var(--accent), 0.3);
+    }
+    .pc-type svg { width: 1.45em; height: 1.45em; color: rgb(var(--accent)); flex-shrink: 0; }
+    .pc-gem { margin-left: auto; width: 0.95em; height: 0.95em; transform: rotate(45deg); border-radius: 0.12em; flex-shrink: 0;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), 0 0 0.5em currentColor; }
+    .pc-gem.r-starter   { color: #8b93a3; background: linear-gradient(135deg, #c9ced8, #59606e); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7); }
+    .pc-gem.r-curse     { color: #ef4444; background: linear-gradient(135deg, #ff9a9a, #7a1010); }
+    .pc-gem.r-uncommon  { color: #cbd5e1; background: linear-gradient(135deg, #ffffff, #7c8aa0); }
+    .pc-gem.r-rare      { color: #fbbf24; background: linear-gradient(135deg, #fff1b8, #c18512); }
+    .pc-gem.r-epic      { color: #c084fc; background: linear-gradient(135deg, #f1dcff, #7c3aed); }
+    .pc-gem.r-legendary { color: #fb7185; background: conic-gradient(#ffd27a, #ff7aa8, #b98bff, #6fd3ff, #ffd27a); }
+
+    /* Rules box */
+    .pc-rules {
+      flex: 1; min-height: 0;
+      display: flex; flex-direction: column; gap: 0.3em;
+      margin: 0.3em 0.4em 0.2em;
+      padding: 0.34em 0.42em;
+      overflow: hidden;
+      border-radius: 0.3em;
+      font-size: 0.98em; line-height: 1.25;
+      background: linear-gradient(180deg, rgba(246, 236, 210, 0.09), rgba(246, 236, 210, 0.035));
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+    .pc-effects { display: flex; flex-wrap: wrap; gap: 0.2em 0.45em; align-items: center; }
+    .pc-tok { display: inline-flex; align-items: center; gap: 0.15em; font-weight: 700; white-space: nowrap; color: #fff6df; }
+    .pc-tok svg { width: 1.25em; height: 1.25em; flex-shrink: 0; }
+    .pc-tok.t-gold svg  { color: #fbbf24; }
+    .pc-tok.t-power svg { color: #fb7185; }
+    .pc-tok.t-block svg { color: #60a5fa; }
+    .pc-tok.t-step svg  { color: #34d399; }
+    .pc-tok.t-draw svg  { color: #e2e8f0; }
+    .pc-tok.t-heal svg  { color: #4ade80; }
+    .pc-tok.t-range svg { color: #c084fc; }
+    .pc-tok.t-trash svg { color: #fb923c; }
+    .pc-tok.t-wound svg { color: #ef4444; }
+    .pc-tok.t-ally svg  { color: #93c5fd; }
+    .pc-or { font-size: 0.75em; font-weight: 800; letter-spacing: 0.12em; color: rgba(255, 255, 255, 0.5); }
+    .pc-note { font-size: 0.82em; color: rgba(239, 231, 212, 0.68); font-style: italic; }
+    .pc-combo {
+      margin-top: auto;
+      display: block;
+      padding: 0.24em 0.32em;
+      line-height: 1.2;
+      border-radius: 0.25em;
+      font-size: 0.86em;
+      color: rgba(239, 231, 212, 0.78);
+      background: rgba(0, 0, 0, 0.42);
+      box-shadow: inset 0 0 0 1px rgba(232, 185, 84, 0.22);
+    }
+    .pc-pips { display: inline-flex; gap: 0.1em; vertical-align: -0.3em; margin-right: 0.25em; }
+    .pc-pip {
+      width: 1.25em; height: 1.25em; display: grid; place-items: center; border-radius: 50%;
+      color: rgb(var(--accent));
+      background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.25), rgba(0, 0, 0, 0.6));
+      box-shadow: 0 0 0 1px rgba(var(--accent), 0.6);
+    }
+    .pc-pip svg { width: 0.9em; height: 0.9em; }
+    .pc-combo-label { display: inline-block; margin-right: 0.35em; vertical-align: 0.1em; font-size: 0.72em; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #e8b954; }
+    .pc-combo .pc-tok { color: inherit; margin-right: 0.3em; }
+    .pc-combo .pc-note { font-size: 0.9em; }
+    .pc-dense .pc-rules { font-size: 0.88em; gap: 0.2em; }
+
+    /* Footer */
+    .pc-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 0.6em 0.32em;
+      font-size: 0.52em; letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.42);
+    }
+
+    /* Foil: a moving glare plus a rainbow sheen for Epic and Legendary cards */
+    .pcard .pc-glare {
+      position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
+      background: radial-gradient(circle at var(--gx, 30%) var(--gy, 20%), rgba(255, 255, 255, 0.28), transparent 45%);
+      opacity: 0; transition: opacity 0.2s ease;
+      mix-blend-mode: soft-light;
+    }
+    .pcard:hover .pc-glare { opacity: 1; }
+    .pcard.pc-foil .pc-inner::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+      background:
+        linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.22) 45%, transparent 60%),
+        linear-gradient(125deg, rgba(255, 120, 170, 0.22), rgba(120, 200, 255, 0.22), rgba(140, 255, 190, 0.2), rgba(255, 220, 120, 0.22), rgba(190, 140, 255, 0.22));
+      background-size: 250% 250%, 300% 300%;
+      background-position: var(--gx, 30%) var(--gy, 20%), var(--gx, 30%) var(--gy, 20%);
+      mix-blend-mode: color-dodge;
+      opacity: 0.4;
+    }
+    .pcard.pc-legend .pc-inner::after { animation: foilDrift 6s linear infinite; opacity: 0.55; }
+    @keyframes foilDrift { 0% { background-position: 0% 0%, 0% 50%; } 50% { background-position: 100% 100%, 100% 50%; } 100% { background-position: 0% 0%, 0% 50%; } }
+
+    /* States */
+    .pcard.pc-ready { box-shadow: 0 0 0 0.16em #ffe7a0, 0 0 1.6em rgba(255, 215, 120, 0.75), 0 0.45em 1.1em rgba(0, 0, 0, 0.65); }
+    .pcard.pc-ready .pc-combo { color: #ffeab0; background: linear-gradient(90deg, rgba(232, 185, 84, 0.32), rgba(232, 185, 84, 0.12)); box-shadow: inset 0 0 0 1px rgba(255, 220, 140, 0.7); }
+    .pcard.pc-dead { filter: saturate(0.75) brightness(0.92); }
+    .pcard.pc-dim { filter: saturate(0.45) brightness(0.62); }
+    .pcard.pc-dim:hover { filter: saturate(0.7) brightness(0.8); }
+    .pcard.pc-done { filter: saturate(0.8) brightness(0.85); }
+    .pcard.pc-clickable { cursor: pointer; }
+    .pcard.pc-clickable:hover { --lift: 1; }
+    .pcard.pc-hand:hover:not(.pc-dead) { transform: perspective(700px) translateY(-14px) scale(1.06) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); z-index: 25; }
+    .pcard.pc-pick:hover { transform: perspective(700px) translateY(-4px) scale(1.04) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); z-index: 5; }
+    .pcard:focus-visible { outline: 2px solid #f5d78e; outline-offset: 3px; }
+
+    /* Sizes */
+    .pc-md { --fs: 11px; }
+    .pc-sm { --fs: 9.5px; }
+    .pc-lg { --fs: 15px; }
+
+    /* Store: five cards fill the panel width; hovering enlarges one to read it */
+    #store-grid { container-type: inline-size; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.5rem; }
+    #store-grid .pcard { --fs: clamp(7.6px, calc((100cqw - 2rem) / 65.5), 11px); }
+    #store-grid .pcard:hover { transform: perspective(700px) translateY(-6px) scale(1.42) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); z-index: 40; }
+    #store-grid .store-slot:first-child .pcard:hover { transform-origin: left center; }
+    #store-grid .store-slot:last-child .pcard:hover { transform-origin: right center; }
+    @media (max-width: 640px) {
+      #store-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      #store-grid .pcard { --fs: calc((100cqw - 1rem) / 39.5); }
+    }
+
+    /* Card back, used for the deck and discard counters */
+    .card-back {
+      width: 1.35em; height: 1.85em; border-radius: 0.22em; flex-shrink: 0;
+      background:
+        radial-gradient(circle at 50% 50%, #e8b954 0 0.18em, transparent 0.2em),
+        repeating-linear-gradient(45deg, rgba(232, 185, 84, 0.35) 0 1px, transparent 1px 0.28em),
+        linear-gradient(160deg, #2a1d3d, #120c1c);
+      box-shadow: 0 0 0 1px #c99632, inset 0 0 0 0.12em #120c1c, inset 0 0 0 0.17em rgba(232, 185, 84, 0.6);
+    }
+
+    /* Small inline icons in the HUD and chips */
+    .ico { display: inline-block; vertical-align: -0.2em; flex-shrink: 0; }
+    :where(.ico) { width: 1.15em; height: 1.15em; }
+    .modal-wide { max-width: 72rem !important; }
+
+    /* Hover tips: short labels on screen, the detail on hover or keyboard focus */
+    .tip { position: relative; }
+    .tip::after {
+      content: attr(data-tip);
+      position: absolute; left: 50%; bottom: calc(100% + 10px); z-index: 60;
+      width: max-content; max-width: 240px;
+      padding: 8px 12px; border-radius: 10px;
+      font-size: 12px; font-weight: 500; line-height: 1.45; letter-spacing: normal; text-transform: none; text-align: left;
+      color: #e6e9f0; background: rgba(13, 17, 26, 0.97);
+      box-shadow: 0 0 0 1px rgba(232, 185, 84, 0.45), 0 10px 24px rgba(0, 0, 0, 0.55);
+      opacity: 0; pointer-events: none;
+      transform: translate(-50%, 4px);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .tip:hover::after, .tip:focus-visible::after { opacity: 1; transform: translate(-50%, 0); transition-delay: 0.25s; }
+    .tip-info {
+      width: 16px; height: 16px; display: inline-grid; place-items: center; border-radius: 50%;
+      font-size: 10px; font-weight: 700; font-style: italic; font-family: Georgia, serif;
+      color: #e8b954; box-shadow: inset 0 0 0 1px rgba(232, 185, 84, 0.55); cursor: help;
+    }
+    .tip-info::after { left: 0; transform: translate(-12px, 4px); }
+    .tip-info:hover::after, .tip-info:focus-visible::after { transform: translate(-12px, 0); }
   </style>
 </head>
 <body class="antialiased selection:bg-gold-500/30 selection:text-gold-300">
@@ -188,64 +480,47 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-obsidian-700 pb-5 mb-6">
         <div>
           <div class="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-gold-400 font-semibold mb-1">
-            <span>⚔️</span> Dark-Fantasy Dungeon Deckbuilder
+            <span class="inline-flex"><span data-gi="power"></span></span> Dark-Fantasy Dungeon Deckbuilder
           </div>
           <h1 class="font-serif text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-amber-200 to-gold-500 tracking-wide">
             DELVE &amp; DECK
           </h1>
         </div>
         <div class="flex items-center gap-2">
+          <button onclick="openCodexModal()" class="fantasy-btn-secondary px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2">
+            <span data-icon="codex" class="text-gold-300"></span> Card Codex
+          </button>
           <button onclick="openRulesModal()" class="fantasy-btn-secondary px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2">
-            <span>📜</span> How to Play
+            <span class="inline-flex"><span data-gi="scroll"></span></span> How to Play
           </button>
           <button onclick="toggleMute()" id="setup-mute-btn" class="fantasy-btn-secondary px-3 py-2 rounded-xl text-sm" title="Toggle Sound">
-            🔊
+            <span data-gi="sound"></span>
           </button>
         </div>
       </div>
 
+      <!-- Card showcase -->
+      <div id="setup-showcase" class="relative h-[250px] mb-4 -mt-1 flex items-center justify-center overflow-visible"></div>
+
       <!-- Player Count Selector -->
-      <div class="mb-6">
-        <label class="block text-xs uppercase tracking-wider text-slate-400 font-semibold mb-2">
-          Party Size (Singleplayer or Local Pass-and-Play)
-        </label>
-        <div class="grid grid-cols-4 gap-2 sm:gap-3" id="player-count-buttons">
-          <button onclick="setPlayerCount(1)" data-count="1" class="count-btn py-2.5 rounded-xl border text-sm font-bold transition">1 Player<span class="hidden sm:inline text-xs font-normal block text-slate-400">Solo Delve</span></button>
-          <button onclick="setPlayerCount(2)" data-count="2" class="count-btn py-2.5 rounded-xl border text-sm font-bold transition">2 Players<span class="hidden sm:inline text-xs font-normal block text-slate-400">Co-op Duo</span></button>
-          <button onclick="setPlayerCount(3)" data-count="3" class="count-btn py-2.5 rounded-xl border text-sm font-bold transition">3 Players<span class="hidden sm:inline text-xs font-normal block text-slate-400">Trio Party</span></button>
-          <button onclick="setPlayerCount(4)" data-count="4" class="count-btn py-2.5 rounded-xl border text-sm font-bold transition">4 Players<span class="hidden sm:inline text-xs font-normal block text-slate-400">Full Squad</span></button>
+      <div class="mb-8">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="text-xs uppercase tracking-[0.2em] text-slate-400 font-semibold">Party</span>
+          <span class="tip tip-info" tabindex="0" data-tip="Play alone, or pass and play with up to four people on one screen.">i</span>
         </div>
+        <div class="grid grid-cols-4 gap-3 sm:gap-4" id="player-count-buttons"></div>
       </div>
 
       <!-- Player Class Selection Rows -->
-      <div id="player-setup-list" class="space-y-4 mb-7"></div>
+      <div id="player-setup-list" class="space-y-3 mb-9"></div>
 
-      <!-- Class Legend -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-7 text-xs">
-        <div class="p-2.5 rounded-xl bg-blue-950/35 border border-blue-500/30">
-          <div class="font-bold text-blue-300 flex items-center gap-1.5">🛡️ Knight <span class="ml-auto text-[11px] text-slate-400">24 HP</span></div>
-          <p class="text-slate-400 mt-1 leading-snug">High Block, armor scaling, shields allies on the same tile.</p>
-        </div>
-        <div class="p-2.5 rounded-xl bg-emerald-950/35 border border-emerald-500/30">
-          <div class="font-bold text-emerald-300 flex items-center gap-1.5">🗡️ Rogue <span class="ml-auto text-[11px] text-slate-400">18 HP</span></div>
-          <p class="text-slate-400 mt-1 leading-snug">Fast draw, Gold bursts, trashing weak cards.</p>
-        </div>
-        <div class="p-2.5 rounded-xl bg-amber-950/35 border border-amber-500/30">
-          <div class="font-bold text-amber-300 flex items-center gap-1.5">☀️ Cleric <span class="ml-auto text-[11px] text-slate-400">20 HP</span></div>
-          <p class="text-slate-400 mt-1 leading-snug">Healing within 1 tile, purging Wounds, party buffs.</p>
-        </div>
-        <div class="p-2.5 rounded-xl bg-purple-950/35 border border-purple-500/30">
-          <div class="font-bold text-purple-300 flex items-center gap-1.5">✨ Mage <span class="ml-auto text-[11px] text-slate-400">16 HP</span></div>
-          <p class="text-slate-400 mt-1 leading-snug">High &amp; Ranged Power, draw engines, arcane bursts.</p>
-        </div>
-      </div>
-
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-obsidian-700">
-        <p class="text-xs text-slate-400">
-          Defeat the Bosses across <span class="text-gold-300 font-semibold">3 Dungeon Floors</span> (Crypt Lich, Obsidian Golem, Abyssal Dragon) to claim victory.
-        </p>
-        <button onclick="startGame()" class="fantasy-btn w-full sm:w-auto px-8 py-3 rounded-xl font-serif text-base tracking-wider uppercase">
-          Enter the Dungeon ⚔️
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-6 pt-7 border-t border-obsidian-700">
+        <span class="tip text-xs uppercase tracking-[0.2em] text-slate-400 font-semibold cursor-help" tabindex="0"
+          data-tip="Find and defeat the boss on each floor. Crypt Lich, then Obsidian Golem, then Abyssal Dragon.">
+          3 Floors · 3 Bosses
+        </span>
+        <button onclick="startGame()" class="fantasy-btn w-full sm:w-auto px-8 py-3 rounded-xl font-serif text-base tracking-wider uppercase whitespace-nowrap">
+          Enter the Dungeon <span data-gi="power"></span>
         </button>
       </div>
     </div>
@@ -267,7 +542,7 @@
           </div>
 
           <div class="flex items-center gap-2 bg-obsidian-800/90 border border-obsidian-600 rounded-xl px-3 py-1.5">
-            <span id="hud-player-icon" class="text-lg">🛡️</span>
+            <span id="hud-player-icon" class="text-lg"></span>
             <div>
               <div class="flex items-center gap-1.5">
                 <span id="hud-player-name" class="font-bold text-sm text-white">Player 1</span>
@@ -286,10 +561,10 @@
           <!-- Deck / Discard Inspector Buttons -->
           <div class="flex items-center gap-1.5">
             <button onclick="openPileModal('deck')" class="px-2.5 py-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-600 text-xs flex items-center gap-1 transition" title="Inspect Draw Deck">
-              <span>🃏</span><span class="hidden sm:inline text-slate-400">Deck</span> <strong id="hud-deck-count" class="text-white">5</strong>
+              <span class="card-back"></span><span class="hidden sm:inline text-slate-400">Deck</span> <strong id="hud-deck-count" class="text-white">5</strong>
             </button>
             <button onclick="openPileModal('discard')" class="px-2.5 py-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-600 text-xs flex items-center gap-1 transition" title="Inspect Discard Pile">
-              <span>♻️</span><span class="hidden sm:inline text-slate-400">Disc</span> <strong id="hud-discard-count" class="text-white">0</strong>
+              <span class="card-back" style="filter:grayscale(.6) brightness(.8)"></span><span class="hidden sm:inline text-slate-400">Discard</span> <strong id="hud-discard-count" class="text-white">0</strong>
             </button>
           </div>
 
@@ -300,33 +575,34 @@
         <!-- Center: Resource Pills -->
         <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
           <div class="px-2.5 py-1.5 rounded-xl bg-amber-950/50 border border-amber-500/40 flex items-center gap-1.5 text-xs sm:text-sm font-bold text-amber-300" title="Gold — Buy Store cards or spend 3G to Draw 1">
-            <span>🪙</span><span id="res-gold">0</span><span class="text-[10px] font-normal text-amber-400/80">G</span>
+            <span data-icon="gold" class="text-amber-300"></span><span id="res-gold">0</span><span class="text-[10px] font-normal text-amber-400/80">G</span>
           </div>
           <div class="px-2.5 py-1.5 rounded-xl bg-rose-950/50 border border-rose-500/40 flex items-center gap-1.5 text-xs sm:text-sm font-bold text-rose-300" title="Power — Spend to damage enemies">
-            <span>⚔️</span><span id="res-power">0</span><span class="text-[10px] font-normal text-rose-400/80">P</span>
-            <span id="res-ranged-badge" class="hidden ml-1 px-1.5 py-0.5 rounded bg-purple-600/40 border border-purple-400/50 text-[10px] text-purple-200" title="Ranged Power (can hit adjacent revealed enemies)">🎯0</span>
+            <span data-icon="power" class="text-rose-300"></span><span id="res-power">0</span><span class="text-[10px] font-normal text-rose-400/80">P</span>
+            <span id="res-ranged-badge" class="hidden ml-1 px-1.5 py-0.5 rounded bg-purple-600/40 border border-purple-400/50 text-[10px] text-purple-200" title="Ranged Power (can hit adjacent revealed enemies)"><span data-gi="range"></span>0</span>
           </div>
           <div class="px-2.5 py-1.5 rounded-xl bg-emerald-950/50 border border-emerald-500/40 flex items-center gap-1.5 text-xs sm:text-sm font-bold text-emerald-300" title="Steps — Move to adjacent dungeon tiles">
-            <span>👣</span><span id="res-steps">1</span><span class="text-[10px] font-normal text-emerald-400/80">S</span>
+            <span data-icon="step" class="text-emerald-300"></span><span id="res-steps">1</span><span class="text-[10px] font-normal text-emerald-400/80">S</span>
           </div>
           <div class="px-2.5 py-1.5 rounded-xl bg-sky-950/50 border border-sky-500/40 flex items-center gap-1.5 text-xs sm:text-sm font-bold text-sky-300" title="Block — Absorbs incoming enemy damage">
-            <span>🛡️</span><span id="res-block">0</span><span class="text-[10px] font-normal text-sky-400/80">B</span>
+            <span data-icon="block" class="text-sky-300"></span><span id="res-block">0</span><span class="text-[10px] font-normal text-sky-400/80">B</span>
           </div>
         </div>
 
         <!-- Right: Actions -->
         <div class="flex items-center gap-1.5 sm:gap-2">
           <button id="btn-draw-gold" onclick="buyDrawCard()" class="fantasy-btn-secondary px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5" title="Spend 3 Gold to draw 1 card">
-            <span>✨</span> Draw <span class="text-amber-300">(3G)</span>
+            <span class="inline-flex"><span data-gi="star"></span></span> Draw <span class="text-amber-300">(3G)</span>
           </button>
           <button id="btn-descend" onclick="descendFloor()" class="hidden fantasy-btn px-3 py-1.5 rounded-xl text-xs font-bold animate-pulse">
-            ⬇️ Descend Floor
+            <span data-gi="stairs"></span> Descend Floor
           </button>
           <button id="btn-end-turn" onclick="endTurn()" class="fantasy-btn px-3.5 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
-            End Turn ⏭️
+            End Turn <span data-gi="next"></span>
           </button>
-          <button onclick="openRulesModal()" class="fantasy-btn-secondary px-2.5 py-1.5 rounded-xl text-xs" title="How to Play">📜</button>
-          <button onclick="toggleMute()" id="hud-mute-btn" class="fantasy-btn-secondary px-2.5 py-1.5 rounded-xl text-xs" title="Toggle Sound">🔊</button>
+          <button onclick="openCodexModal()" class="fantasy-btn-secondary px-2.5 py-1.5 rounded-xl text-xs flex items-center gap-1" title="Card Codex"><span data-icon="codex" class="text-gold-300"></span><span class="hidden xl:inline">Codex</span></button>
+          <button onclick="openRulesModal()" class="fantasy-btn-secondary px-2.5 py-1.5 rounded-xl text-xs" title="How to Play"><span data-gi="scroll"></span></button>
+          <button onclick="toggleMute()" id="hud-mute-btn" class="fantasy-btn-secondary px-2.5 py-1.5 rounded-xl text-xs" title="Toggle Sound"><span data-gi="sound"></span></button>
         </div>
 
       </div>
@@ -339,7 +615,7 @@
     <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
 
       <!-- LEFT / CENTER: 5x5 DUNGEON GRID (7 cols on lg) -->
-      <section class="lg:col-span-7 flex flex-col gap-2">
+      <section class="lg:col-span-6 flex flex-col gap-2">
         <div class="flex items-center justify-between px-1">
           <div class="flex items-center gap-2">
             <h2 class="font-serif text-sm sm:text-base font-bold text-gold-300 tracking-wide">5×5 DUNGEON FLOOR</h2>
@@ -360,7 +636,7 @@
       </section>
 
       <!-- RIGHT SIDEBAR: COMBAT/TILE INSPECTOR, STORE, LOG (5 cols on lg) -->
-      <aside class="lg:col-span-5 flex flex-col gap-3">
+      <aside class="lg:col-span-6 flex flex-col gap-3">
 
         <!-- 1. Selected / Current Tile & Combat Panel -->
         <div id="tile-panel" class="bg-obsidian-900/90 border border-obsidian-700 rounded-2xl p-3 shadow-lg">
@@ -376,11 +652,11 @@
         <div class="bg-obsidian-900/90 border border-gold-500/30 rounded-2xl p-3 shadow-lg">
           <div class="flex items-center justify-between mb-2">
             <h3 class="font-serif text-xs sm:text-sm font-bold text-gold-300 tracking-wide flex items-center gap-1.5">
-              <span>🏪</span> DUNGEON STORE
+              <span data-icon="gold" class="text-gold-400"></span> DUNGEON STORE
             </h3>
-            <span class="text-[11px] text-slate-400">Deck: <strong id="store-deck-count" class="text-slate-200">0</strong></span>
+            <span class="text-[11px] text-slate-400">Hover a card to read it · Deck: <strong id="store-deck-count" class="text-slate-200">0</strong></span>
           </div>
-          <div id="store-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-1.5 max-h-[280px] overflow-y-auto pr-0.5">
+          <div id="store-grid" class="pt-1 pb-1">
             <!-- 5 Store cards -->
           </div>
         </div>
@@ -388,7 +664,7 @@
         <!-- 3. Combat & Exploration Log -->
         <div class="bg-obsidian-900/90 border border-obsidian-700 rounded-2xl p-3 shadow-lg">
           <div class="flex items-center justify-between mb-1.5">
-            <h3 class="font-serif text-xs font-bold text-slate-300 tracking-wider uppercase">📜 Chronicle Log</h3>
+            <h3 class="font-serif text-xs font-bold text-slate-300 tracking-wider uppercase"><span data-gi="scroll"></span> Chronicle Log</h3>
             <span id="turn-counter" class="text-[11px] text-slate-500">Turn 1</span>
           </div>
           <div id="combat-log" class="h-32 overflow-y-auto space-y-1 text-xs pr-1 font-mono">
@@ -413,13 +689,13 @@
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <button id="btn-play-coins" onclick="playAllCoins()" class="fantasy-btn-secondary px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1">
-              <span>🪙</span> Play All Coins
+              <span class="inline-flex"><span data-gi="gold"></span></span> Play All Coins
             </button>
           </div>
         </div>
 
         <!-- Player Hand -->
-        <div id="hand-container" class="flex items-stretch gap-2 overflow-x-auto pb-1 pt-2 px-1 min-h-[146px]">
+        <div id="hand-container" class="flex items-end gap-2.5 overflow-x-auto pb-1.5 pt-4 px-1 min-h-[216px]">
           <!-- Hand Cards Rendered by JS -->
         </div>
 
@@ -493,44 +769,48 @@
 
     function toggleMute() {
       Sound.muted = !Sound.muted;
-      const icon = Sound.muted ? '🔇' : '🔊';
+      const icon = Sound.muted ? gi('mute') : gi('sound');
       const b1 = document.getElementById('setup-mute-btn');
       const b2 = document.getElementById('hud-mute-btn');
-      if (b1) b1.textContent = icon;
-      if (b2) b2.textContent = icon;
+      if (b1) b1.innerHTML = icon;
+      if (b2) b2.innerHTML = icon;
     }
 
     /* =======================================================================
      * 2. STATIC DEFINITIONS: CLASSES, SYMBOLS, CARDS, ENEMIES, BOSSES
      * ======================================================================= */
     const SYMBOLS = {
-      shield:  { name: 'Shield',  icon: '🛡️', color: 'text-blue-300',    badge: 'bg-blue-900/70 border-blue-400/60 text-blue-200',    cls: 'sym-shield' },
-      dagger:  { name: 'Dagger',  icon: '🗡️', color: 'text-emerald-300', badge: 'bg-emerald-900/70 border-emerald-400/60 text-emerald-200', cls: 'sym-dagger' },
-      sun:     { name: 'Sun',     icon: '☀️', color: 'text-amber-300',   badge: 'bg-amber-900/70 border-amber-400/60 text-amber-200',  cls: 'sym-sun' },
-      star:    { name: 'Star',    icon: '✨', color: 'text-purple-300',  badge: 'bg-purple-900/70 border-purple-400/60 text-purple-200', cls: 'sym-star' },
-      wild:    { name: 'Wild',    icon: '🌟', color: 'text-rose-300',    badge: 'bg-rose-900/70 border-amber-400/80 text-amber-200',   cls: 'sym-wild' },
-      neutral: { name: 'Neutral', icon: '⚙️', color: 'text-slate-300',   badge: 'bg-slate-800 border-slate-500/50 text-slate-300',     cls: 'sym-neutral' },
-      wound:   { name: 'Wound',   icon: '🩸', color: 'text-red-400',     badge: 'bg-red-950 border-red-600/70 text-red-300',           cls: 'sym-wound' }
+      shield:  { name: 'Shield',  icon: 'shield', color: 'text-blue-300',    badge: 'bg-blue-900/70 border-blue-400/60 text-blue-200',    cls: 'sym-shield' },
+      dagger:  { name: 'Dagger',  icon: 'dagger', color: 'text-emerald-300', badge: 'bg-emerald-900/70 border-emerald-400/60 text-emerald-200', cls: 'sym-dagger' },
+      sun:     { name: 'Sun',     icon: 'sun', color: 'text-amber-300',   badge: 'bg-amber-900/70 border-amber-400/60 text-amber-200',  cls: 'sym-sun' },
+      star:    { name: 'Star',    icon: 'star', color: 'text-purple-300',  badge: 'bg-purple-900/70 border-purple-400/60 text-purple-200', cls: 'sym-star' },
+      wild:    { name: 'Wild',    icon: 'wild', color: 'text-rose-300',    badge: 'bg-rose-900/70 border-amber-400/80 text-amber-200',   cls: 'sym-wild' },
+      neutral: { name: 'Neutral', icon: 'neutral', color: 'text-slate-300',   badge: 'bg-slate-800 border-slate-500/50 text-slate-300',     cls: 'sym-neutral' },
+      wound:   { name: 'Wound',   icon: 'wound', color: 'text-red-400',     badge: 'bg-red-950 border-red-600/70 text-red-300',           cls: 'sym-wound' }
     };
 
     const CLASSES = {
       knight: {
-        id: 'knight', name: 'Knight', symbol: 'shield', icon: '🛡️', maxHp: 24,
+        tip: 'Heavy Block. Leftover Block protects allies in your room.',
+        id: 'knight', name: 'Knight', symbol: 'shield', icon: 'shield', maxHp: 24,
         color: 'text-blue-300', ring: 'ring-blue-400', tokenBg: 'bg-blue-600',
         starterCards: ['iron_guard', 'iron_guard', 'shield_bash']
       },
       rogue: {
-        id: 'rogue', name: 'Rogue', symbol: 'dagger', icon: '🗡️', maxHp: 18,
+        tip: 'Extra Steps, card draw and Gold. Good at trashing weak cards.',
+        id: 'rogue', name: 'Rogue', symbol: 'dagger', icon: 'dagger', maxHp: 18,
         color: 'text-emerald-300', ring: 'ring-emerald-400', tokenBg: 'bg-emerald-600',
         starterCards: ['pickpocket', 'pickpocket', 'quickstep']
       },
       cleric: {
-        id: 'cleric', name: 'Cleric', symbol: 'sun', icon: '☀️', maxHp: 20,
+        tip: 'Heals and revives allies within one room. Purges Wounds.',
+        id: 'cleric', name: 'Cleric', symbol: 'sun', icon: 'sun', maxHp: 20,
         color: 'text-amber-300', ring: 'ring-amber-400', tokenBg: 'bg-amber-600',
         starterCards: ['mending_light', 'mending_light', 'smite']
       },
       mage: {
-        id: 'mage', name: 'Mage', symbol: 'star', icon: '✨', maxHp: 16,
+        tip: 'High Power and Ranged attacks, with strong card draw.',
+        id: 'mage', name: 'Mage', symbol: 'star', icon: 'star', maxHp: 16,
         color: 'text-purple-300', ring: 'ring-purple-400', tokenBg: 'bg-purple-600',
         starterCards: ['arcane_spark', 'arcane_spark', 'focus']
       }
@@ -718,25 +998,461 @@
 
     const TREASURE_IDS = ['dragonheart', 'crown_of_the_abyss', 'astral_blade'];
 
+    /* =======================================================================
+     * 2b. CARD ART & ICONOGRAPHY
+     * Hand-drawn SVG so the cards look the same on every system and need no
+     * image files. Small icons use currentColor. Card art uses the metallic
+     * gradients defined once in #svg-defs.
+     * ======================================================================= */
+    const svg = (vb, body, cls = 'ico') =>
+      `<svg class="${cls}" viewBox="0 0 ${vb} ${vb}" aria-hidden="true">${body}</svg>`;
+
+    // 24×24 stat and rules icons
+    const ICONS = {
+      gold:   `<circle cx="12" cy="12" r="9" fill="currentColor"/><circle cx="12" cy="12" r="6.3" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.3"/><path d="M12 7.6l1.3 2.7 2.9.4-2.1 2 .5 2.9L12 14.2l-2.6 1.4.5-2.9-2.1-2 2.9-.4z" fill="#000" fill-opacity=".38"/><path d="M6.4 9.2a6.5 6.5 0 0 1 3.4-3.6" stroke="#fff" stroke-opacity=".55" stroke-width="1.3" fill="none" stroke-linecap="round"/>`,
+      power:  `<path fill="currentColor" d="M20.6 3.4v4.3l-9.4 9.4-4.3-4.3 9.4-9.4z"/><path fill="currentColor" d="M5.2 11.7l7.1 7.1-1.5 1.5-1.7-1.7-2.9 2.9a1.2 1.2 0 0 1-1.7 0l-.1-.1a1.2 1.2 0 0 1 0-1.7l2.9-2.9-1.7-1.7z"/><path d="M19.4 4.6l-8.9 8.9" stroke="#fff" stroke-opacity=".45" stroke-width="1"/>`,
+      block:  `<path fill="currentColor" d="M12 2.4l7.8 2.9v6.3c0 4.8-3.2 8.7-7.8 10.4-4.6-1.7-7.8-5.6-7.8-10.4V5.3z"/><path d="M12 5.2v14.2" stroke="#000" stroke-opacity=".3" stroke-width="1.4"/><path d="M7 7.2l5-1.8" stroke="#fff" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round"/>`,
+      step:   `<path fill="currentColor" d="M8 2.8h5.2v8.6l5.4 2.6c1.5.7 2.4 2.2 2.4 3.8v1.6H4.4v-3.2L8 13z"/><path fill="currentColor" fill-opacity=".6" d="M4.4 20.4H21v1.2H4.4z"/><path d="M8.2 7h5M8.2 9.6h5" stroke="#000" stroke-opacity=".35" stroke-width="1"/>`,
+      draw:   `<rect x="3.4" y="5.6" width="10" height="14" rx="1.6" transform="rotate(-13 8.4 12.6)" fill="currentColor" fill-opacity=".5"/><rect x="9.8" y="3.8" width="10" height="14" rx="1.6" transform="rotate(9 14.8 10.8)" fill="currentColor"/><path d="M14.4 8.2l1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1 .4-2.1-1.6-1.6 2.2-.3z" fill="#000" fill-opacity=".35"/>`,
+      heal:   `<path fill="currentColor" d="M12 20.6s-8.2-5-8.2-10.8A4.5 4.5 0 0 1 12 7.3a4.5 4.5 0 0 1 8.2 2.5c0 5.8-8.2 10.8-8.2 10.8z"/><path d="M10.9 9.6h2.2v2.3h2.3v2.2h-2.3v2.3h-2.2v-2.3H8.6v-2.2h2.3z" fill="#05200f" fill-opacity=".55"/>`,
+      range:  `<circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" stroke-width="1.6"/>`,
+      wound:  `<path fill="currentColor" d="M12 2.4c3.7 4.9 6.6 8.5 6.6 12.1a6.6 6.6 0 0 1-13.2 0c0-3.6 2.9-7.2 6.6-12.1z"/><path d="M9 13.5a3.5 3.5 0 0 0 1.4 3.6" stroke="#fff" stroke-opacity=".5" stroke-width="1.2" fill="none" stroke-linecap="round"/>`,
+      trash:  `<path fill="currentColor" d="M12 2c1 3.4 5.6 5.4 5.6 10.8A5.7 5.7 0 0 1 12 18.6a5.7 5.7 0 0 1-5.6-5.8c0-2.6 1.5-4.3 2.6-5.4.1 1.6.8 2.7 1.9 3.2C10.6 7.8 11.3 4.6 12 2z"/><path fill="currentColor" fill-opacity=".55" d="M5 20h14v1.6H5z"/><path d="M12 10.5c.6 1.5 2.3 2.4 2.3 4.3a2.3 2.3 0 0 1-4.6 0c0-1 .6-1.7 1-2.1.1.6.4 1 .8 1.2-.1-1.2.1-2.4.5-3.4z" fill="#fff" fill-opacity=".55"/>`,
+      discard:`<rect x="5" y="2.5" width="11" height="15" rx="1.6" fill="currentColor" fill-opacity=".6"/><path fill="currentColor" d="M17 11v6.2h2.6L15.6 22l-4-4.8h2.6V11z"/>`,
+      ally:   `<circle cx="8.5" cy="7.5" r="3.3" fill="currentColor"/><path fill="currentColor" d="M2.5 19.5c0-3.7 2.7-6.3 6-6.3s6 2.6 6 6.3z"/><circle cx="16.5" cy="8.5" r="2.8" fill="currentColor" fill-opacity=".65"/><path fill="currentColor" fill-opacity=".65" d="M15.6 13.4c3.3-.4 6 2 6 5.6h-5.4c0-2.2-.2-3.9-.6-5.6z"/>`,
+      hp:     `<path fill="currentColor" d="M12 20.6s-8.2-5-8.2-10.8A4.5 4.5 0 0 1 12 7.3a4.5 4.5 0 0 1 8.2 2.5c0 5.8-8.2 10.8-8.2 10.8z"/><path d="M7 10a2.6 2.6 0 0 1 2.4-2.1" stroke="#fff" stroke-opacity=".55" stroke-width="1.2" fill="none" stroke-linecap="round"/>`,
+      hero:   `<circle cx="12" cy="7.2" r="4" fill="currentColor"/><path fill="currentColor" d="M4.5 21c0-4.6 3.4-7.6 7.5-7.6s7.5 3 7.5 7.6z"/>`,
+      codex:  `<path fill="currentColor" d="M5 3.5h10.5a3 3 0 0 1 3 3V21H7.5A2.5 2.5 0 0 1 5 18.5z"/><path d="M5 18.5A2.5 2.5 0 0 1 7.5 16h11" stroke="#000" stroke-opacity=".4" stroke-width="1.2" fill="none"/><path d="M11.8 6.5l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z" fill="#000" fill-opacity=".4"/>`
+    };
+
+    // 24×24 faction emblems
+    const EMBLEMS = {
+      shield:  `<path fill="currentColor" d="M12 2.2l8 3v6.4c0 5-3.3 9-8 10.8-4.7-1.8-8-5.8-8-10.8V5.2z"/><path d="M7.6 9.6L12 13l4.4-3.4M7.6 13.4L12 16.8l4.4-3.4" stroke="#000" stroke-opacity=".4" stroke-width="1.5" fill="none"/>`,
+      dagger:  `<path fill="currentColor" d="M12 1.8l2.1 3.2v10H9.9V5z"/><path fill="currentColor" d="M6.8 15h10.4v1.9H6.8z"/><path fill="currentColor" fill-opacity=".7" d="M11 16.9h2v3.4h-2z"/><circle cx="12" cy="21.3" r="1.4" fill="currentColor"/><path d="M12 4.2v9.6" stroke="#000" stroke-opacity=".35" stroke-width=".9"/>`,
+      sun:     `<circle cx="12" cy="12" r="4.6" fill="currentColor"/><g fill="currentColor">${[0,45,90,135,180,225,270,315].map(a => `<path transform="rotate(${a} 12 12)" d="M12 1.6l1.5 4.4h-3z"/>`).join('')}</g><circle cx="12" cy="12" r="2.2" fill="#000" fill-opacity=".25"/>`,
+      star:    `<path fill="currentColor" d="M12 1.8l2.5 7.7 7.7 2.5-7.7 2.5L12 22.2l-2.5-7.7L1.8 12l7.7-2.5z"/><path d="M12 6.5v11M6.5 12h11" stroke="#000" stroke-opacity=".25" stroke-width=".9"/>`,
+      wild:    `<path fill="currentColor" d="M12 1.5l2.2 6.6 6.3-2.6-2.6 6.3 6.6 2.2-6.6 2.2 2.6 6.3-6.3-2.6L12 22.5l-2.2-6.6-6.3 2.6 2.6-6.3L1.5 12l6.6-2.2-2.6-6.3 6.3 2.6z"/><circle cx="12" cy="12" r="3" fill="#000" fill-opacity=".25"/>`,
+      neutral: `<circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="currentColor" d="M12 3.6l2.4 8.4L12 20.4 9.6 12z"/><path fill="#000" fill-opacity=".35" d="M12 12l2.4 0L12 20.4z"/><path fill="currentColor" d="M3.6 12l8.4-1.4v2.8z" fill-opacity=".6"/><path fill="currentColor" d="M20.4 12l-8.4 1.4v-2.8z" fill-opacity=".6"/>`,
+      wound:   ICONS.wound
+    };
+
+
+    // 24×24 game icons for monsters, rooms and interface, drawn in the same style
+    // as the card icons so nothing on screen depends on emoji fonts.
+    const K = 'fill="#06080d" fill-opacity=".45"';
+    const W = 'fill="#fff" fill-opacity=".85"';
+    const GI = {
+      fire:     `<path fill="currentColor" d="M12 2c1.1 3.6 6 5.6 6 11.2A6 6 0 0 1 12 19.4a6 6 0 0 1-6-6.2c0-2.8 1.6-4.6 2.8-5.8.1 1.7.9 2.9 2 3.4C10.5 8 11.3 4.7 12 2z"/><path ${W} d="M12 11.4c.7 1.6 2.4 2.6 2.4 4.5a2.4 2.4 0 0 1-4.8 0c0-1.1.6-1.8 1.1-2.2.1.6.4 1 .8 1.2-.1-1.3.1-2.5.5-3.5z"/>`,
+      skull:    `<path fill="currentColor" d="M12 2.5c-4.7 0-8 3.2-8 7.6 0 2.5 1.2 4.2 2.9 5.1v3.3h10.2v-3.3c1.7-.9 2.9-2.6 2.9-5.1 0-4.4-3.3-7.6-8-7.6z"/><circle cx="8.8" cy="10.6" r="2.2" ${K}/><circle cx="15.2" cy="10.6" r="2.2" ${K}/><path ${K} d="M12 13l-1.4 2.4h2.8z"/><path fill="currentColor" d="M8.4 18.5h7.2v2.8H8.4z"/><path d="M10.8 18.5v2.8M13.2 18.5v2.8" stroke="#06080d" stroke-opacity=".5" stroke-width="1"/>`,
+      candle:   `<path fill="currentColor" d="M12 2.4c1.4 2 2.6 3.3 2.6 4.8a2.6 2.6 0 0 1-5.2 0c0-1.5 1.2-2.8 2.6-4.8z"/><path ${W} d="M12 5.4c.5.8 1 1.3 1 1.9a1 1 0 0 1-2 0c0-.6.5-1.1 1-1.9z"/><rect x="8.6" y="10.6" width="6.8" height="10.4" rx="1" fill="currentColor" fill-opacity=".8"/><path ${K} d="M8.6 12.6h2.2v3.2a1.1 1.1 0 0 1-2.2 0z"/><path fill="currentColor" d="M6 20.4h12v1.6H6z"/>`,
+      trophy:   `<path fill="currentColor" d="M7 3.4h10v5.2a5 5 0 0 1-10 0z"/><path d="M7 5.4H4.4v1.4a3 3 0 0 0 3 3M17 5.4h2.6v1.4a3 3 0 0 1-3 3" stroke="currentColor" stroke-width="1.6" fill="none"/><path fill="currentColor" d="M11 13.4h2v3.6h-2zM7.6 17h8.8v3.6H7.6z"/><path ${W} d="M9 5v3.4" stroke="#fff" stroke-opacity=".5" stroke-width="1.2"/>`,
+      scroll:   `<rect x="6" y="4" width="12" height="16" rx="1.4" fill="currentColor" fill-opacity=".75"/><rect x="4" y="2.8" width="16" height="3.4" rx="1.7" fill="currentColor"/><rect x="4" y="17.8" width="16" height="3.4" rx="1.7" fill="currentColor"/><path d="M8.6 9.4h6.8M8.6 12h6.8M8.6 14.6h4.6" stroke="#06080d" stroke-opacity=".5" stroke-width="1.2"/>`,
+      bolt:     `<path fill="currentColor" d="M13.6 2L5 13.6h6.2L9.6 22 19 9.6h-6.2z"/><path d="M12.4 4.6L7.4 11.6" stroke="#fff" stroke-opacity=".5" stroke-width="1"/>`,
+      sound:    `<path fill="currentColor" d="M3.5 9h4l5-4.4v14.8l-5-4.4h-4z"/><path d="M15.6 8.6a4.8 4.8 0 0 1 0 6.8M18.2 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+      mute:     `<path fill="currentColor" d="M3.5 9h4l5-4.4v14.8l-5-4.4h-4z"/><path d="M15.8 9.2l5 5.6M20.8 9.2l-5 5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
+      stairs:   `<path fill="currentColor" d="M3 21v-4h4.5v-4.5H12V8h4.5V3.5H21V6h-2.5v4.5H14V15H9.5v4.5H5V21z"/><path d="M6 4v6m-2.6-2.6L6 10l2.6-2.6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+      rock:     `<path fill="currentColor" d="M3.5 18.5l2.6-7.4 5.2-4.4 6.2 2.2 3 6.4-2 3.6z"/><path d="M11.3 6.7l.9 6.3-6.1-1.9M12.2 13l6.3-1.3M12.2 13l-1.6 5.5" stroke="#06080d" stroke-opacity=".45" stroke-width="1" fill="none"/>`,
+      warning:  `<path fill="currentColor" d="M12 2.8l10 17.6H2z"/><path ${K} d="M11 8.6h2l-.3 6.4h-1.4zM11 16.6h2v2h-2z"/>`,
+      orc:      `<path fill="currentColor" d="M5.6 8.4L3 2.6l5.6 3.6zM18.4 8.4L21 2.6l-5.6 3.6z"/><path fill="currentColor" d="M12 4.6c-4.4 0-7.2 3.1-7.2 7.3 0 4.8 3.1 8.5 7.2 8.5s7.2-3.7 7.2-8.5c0-4.2-2.8-7.3-7.2-7.3z"/><path ${K} d="M7.2 10.6l3.4 1.2-.4 1.4-3.2-.9zM16.8 10.6l-3.4 1.2.4 1.4 3.2-.9zM8.6 15.8h6.8l-.6 1.4H9.2z"/><path ${W} d="M9 16.2l.9 2.6.9-2.4zM13.2 16.4l.9 2.4.9-2.6z"/>`,
+      goblin:   `<path fill="currentColor" d="M6.2 11L1.5 7.6l4.9 6.6zM17.8 11l4.7-3.4-4.9 6.6z"/><circle cx="12" cy="12.4" r="6.6" fill="currentColor"/><path ${K} d="M8.2 11.2l2.8.8-.3 1.2-2.6-.6zM15.8 11.2l-2.8.8.3 1.2 2.6-.6z"/><path d="M9 15.6c1.8 1.4 4.2 1.4 6 0" stroke="#06080d" stroke-opacity=".55" stroke-width="1.2" fill="none" stroke-linecap="round"/><path ${W} d="M10.6 16.3l.5 1.3.5-1.1z"/>`,
+      ghost:    `<path fill="currentColor" d="M5 21V10a7 7 0 0 1 14 0v11l-2.3-2-2.4 2-2.3-2-2.3 2-2.4-2z"/><ellipse cx="9.4" cy="10.4" rx="1.5" ry="2" ${K}/><ellipse cx="14.6" cy="10.4" rx="1.5" ry="2" ${K}/><ellipse cx="12" cy="15" rx="1.4" ry="1.8" ${K}/>`,
+      bone:     `<path fill="currentColor" d="M5.4 3.2a2.4 2.4 0 0 1 3.6 2.4l9.4 9.4a2.4 2.4 0 1 1 2.4 3.6 2.4 2.4 0 1 1-3.6 2.4l-9.4-9.4a2.4 2.4 0 1 1-2.4-3.6 2.4 2.4 0 0 1 0-4.8z"/><path d="M7.6 7.6l8.8 8.8" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>`,
+      comet:    `<path fill="currentColor" fill-opacity=".45" d="M12 11.6L2.6 2.6h3.6l8.2 7z"/><path fill="currentColor" fill-opacity=".3" d="M10.6 14L2.4 8.8l.6-2.4 9.4 5.6z"/><circle cx="15.4" cy="15.4" r="5.4" fill="currentColor"/><circle cx="13.8" cy="14.2" r="1.3" ${K}/><circle cx="17.2" cy="17" r="1.6" ${K}/>`,
+      fist:     `<path fill="currentColor" d="M6.4 9.6a2 2 0 0 1 2-2h8.8a2 2 0 0 1 2 2v5.2a6 6 0 0 1-6 6h-.8a6 6 0 0 1-6-6z"/><path d="M10.4 7.6v4.6M13.4 7.6v4.6M16.4 7.6v4.6" stroke="#06080d" stroke-opacity=".45" stroke-width="1.1"/><path d="M6.4 13.4h5a1.6 1.6 0 0 1 0 3.2H8.2" stroke="#06080d" stroke-opacity=".5" stroke-width="1.2" fill="none" stroke-linecap="round"/>`,
+      dragon:   `<path fill="currentColor" d="M2.2 13c2.1-3.2 5.2-4.8 8.8-4.8l2.1-4.6 1.1 3.8 3.4-2.2-.6 3.8c2.4.9 4.2 2.4 5.2 4.8l-4.2.5 1.6 2.7-4.2-1.1c-1.6 2.1-3.7 3.6-6.4 4.2l.6-3.2C6.9 16.9 4.3 15.4 2.2 13z"/><circle cx="15.2" cy="10.8" r="1.1" fill="#fff" fill-opacity=".9"/><path d="M5 13.4c2.6.6 5 .5 7.4-.4" stroke="#06080d" stroke-opacity=".45" stroke-width="1" fill="none"/>`,
+      whirl:    `<path d="M3.5 4.6h17M5.6 8.8h13.6M8 13h9.4M10 17.2h5.4M11.4 21h2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`,
+      orb:      `<circle cx="12" cy="10.6" r="7.4" fill="currentColor"/><path ${W} d="M8.6 7.2a4.4 4.4 0 0 1 3-1.8" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" fill="none" stroke-linecap="round"/><path ${K} d="M12 7.6l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z"/><path fill="currentColor" fill-opacity=".75" d="M6.8 18.6h10.4l-1.4 2.8H8.2z"/>`,
+      loot:     `<path fill="currentColor" d="M8.4 7.4h7.2l-1.6-3.4H10z"/><path fill="currentColor" d="M7.8 8.8C4.8 11.2 3.6 14 3.6 16.2c0 3.4 3.6 5 8.4 5s8.4-1.6 8.4-5c0-2.2-1.2-5-4.2-7.4z"/><path ${K} d="M7.8 7.6h8.4v1.4H7.8z"/><circle cx="12" cy="15.2" r="2.8" fill="none" stroke="#06080d" stroke-opacity=".45" stroke-width="1.3"/>`,
+      altar:    `<path fill="currentColor" d="M2.4 4.4h19.2l-1 2.4H3.4z"/><path fill="currentColor" d="M5 9.4h14v2H5zM6.4 6.8h2.2V21H6.4zM15.4 6.8h2.2V21h-2.2z"/><path fill="currentColor" fill-opacity=".6" d="M10.2 14h3.6v7h-3.6z"/>`,
+      door:     `<path fill="currentColor" d="M4.6 21V9.4a7.4 7.4 0 0 1 14.8 0V21z"/><path ${K} d="M7.8 21V10a4.2 4.2 0 0 1 8.4 0v11z"/><circle cx="14.2" cy="15" r=".9" fill="currentColor"/>`,
+      next:     `<path fill="currentColor" d="M3.4 5l8 7-8 7zM11.4 5l8 7-8 7z"/><path fill="currentColor" d="M19.4 5h2v14h-2z"/>`,
+      spider:   `<g stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"><path d="M9.6 10.4L5.4 6.2 3 7.8M9.4 12.4L3.6 11l-1.4 2.4M9.6 14.4l-4.4 2.4-.8 3.2M10.4 15.6L8.4 20.6M14.4 10.4l4.2-4.2 2.4 1.6M14.6 12.4l5.8-1.4 1.4 2.4M14.4 14.4l4.4 2.4.8 3.2M13.6 15.6l2 5"/></g><ellipse cx="12" cy="14.6" rx="3.2" ry="4" fill="currentColor"/><circle cx="12" cy="9.4" r="2.4" fill="currentColor"/><circle cx="11.1" cy="9.2" r=".6" fill="#fff" fill-opacity=".9"/><circle cx="12.9" cy="9.2" r=".6" fill="#fff" fill-opacity=".9"/>`,
+      shadow:   `<path fill="currentColor" d="M12 2.4c-3.6 0-6.2 3-6.2 7.2v2.6L3.8 21h16.4l-2-8.8V9.6c0-4.2-2.6-7.2-6.2-7.2z"/><path fill="#06080d" fill-opacity=".72" d="M8.8 9.8a3.2 3.2 0 0 1 6.4 0v3.4H8.8z"/><circle cx="10.6" cy="11.2" r=".8" fill="#ff8a8a"/><circle cx="13.4" cy="11.2" r=".8" fill="#ff8a8a"/>`,
+      gargoyle: `<path fill="currentColor" fill-opacity=".7" d="M1.8 6.6c2.4.2 4.4 1.8 5.4 4.4l-1 5.4C3.8 14.4 2.2 11 1.8 6.6zM22.2 6.6c-2.4.2-4.4 1.8-5.4 4.4l1 5.4c2.4-2 4-5.4 4.4-9.8z"/><path fill="currentColor" d="M8 8.4a4 4 0 0 1 8 0v4l1.6 8.2H6.4L8 12.4z"/><path fill="currentColor" d="M8.6 5.6L8 2.6l2 2zM15.4 5.6l.6-3-2 2z"/><path ${K} d="M9.6 8.4h1.8v1.2H9.6zM12.6 8.4h1.8v1.2h-1.8z"/>`,
+      axe:      `<path d="M5.4 20.8L16.4 6.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path fill="currentColor" d="M12.6 3.4c3.8-.8 7.2 1.4 8.2 5.2l-4.4 1.6-4.4-4.2z"/><path d="M15 5.2l3.6 3.6" stroke="#fff" stroke-opacity=".4" stroke-width="1"/>`,
+      venom:    `<path fill="currentColor" fill-opacity=".55" d="M9.4 2.8h5.2v1.6h-.8v4.4l4.9 8.6c.9 1.6-.3 3.8-2.1 3.8H7.4c-1.8 0-3-2.2-2.1-3.8l4.9-8.6V4.4h-.8z"/><path fill="currentColor" d="M6.8 14.4h10.4l1.6 2.8c.9 1.6-.3 3.4-2.1 3.4H7.4c-1.8 0-3-1.8-2.1-3.4z"/><circle cx="10.4" cy="17" r="1" ${W}/><circle cx="13.6" cy="18.2" r=".7" ${W}/>`,
+      burst:    `<path fill="currentColor" d="M12 2l2 6 5.8-3-3 5.8 6 2.2-6 2 3 5.8-5.8-3L12 22l-2-6-5.8 3 3-5.8-6-2.2 6-2-3-5.8 5.8 3z"/><circle cx="12" cy="12" r="2.6" ${W}/>`,
+      lich:     `<path fill="currentColor" d="M12 2.4c-4 0-7 3.6-7 8.2V21h14V10.6c0-4.6-3-8.2-7-8.2z"/><path fill="#06080d" fill-opacity=".7" d="M8.4 10.2a3.6 3.6 0 0 1 7.2 0v4.6H8.4z"/><circle cx="10.6" cy="11.8" r=".95" fill="#8ff5ff"/><circle cx="13.4" cy="11.8" r=".95" fill="#8ff5ff"/><path ${W} d="M9.4 4.6l1 1.6 1.6-2 1.6 2 1-1.6v2.2H9.4z"/>`,
+      golem:    `<path fill="currentColor" d="M9 2.8h6v4.4H9zM5.6 8h12.8v7.4H5.6zM2.2 8.4h2.8v8.2H2.2zM19 8.4h2.8v8.2H19zM6.8 16h4.2v5.2H6.8zM13 16h4.2v5.2H13z"/><path fill="#ffb02e" d="M10.2 4.6h1.2v1.2h-1.2zM12.6 4.6h1.2v1.2h-1.2z"/><path d="M9 9.6l2.2 2.4-1 2.2M15 9.6l-1.4 2.6" stroke="#ff7a1a" stroke-width="1" fill="none"/>`,
+      pit:      `<ellipse cx="12" cy="16.4" rx="9.8" ry="4.6" fill="currentColor" fill-opacity=".45"/><ellipse cx="12" cy="16.6" rx="7" ry="2.8" fill="#06080d" fill-opacity=".7"/><path fill="currentColor" d="M7.4 17.4l1.1-6.4 1.1 6.4zM11 17.2l1-8.6 1 8.6zM14.4 17.4l1.1-6.4 1.1 6.4z"/>`,
+      rune:     `<path d="M12 2.6l8.4 14.6H3.6zM12 21.4L3.6 6.8h16.8z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/><circle cx="12" cy="12" r="2" fill="currentColor"/>`,
+      fountain: `<path d="M12 13V6.4M12 6.8c-3 0-5 2-6 5.6M12 6.8c3 0 5 2 6 5.6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/><path fill="currentColor" d="M12 2.4c.9 1.3 1.6 2.1 1.6 3a1.6 1.6 0 0 1-3.2 0c0-.9.7-1.7 1.6-3z"/><path fill="currentColor" d="M2.6 13.4h18.8l-2.2 4.4H4.8z"/><path fill="currentColor" fill-opacity=".75" d="M10.4 17.8h3.2v2.6h-3.2zM6.8 20.4h10.4v1.6H6.8z"/>`,
+      crown:    `<path fill="currentColor" d="M3 17.6L4.4 6.8l4.6 4.6L12 3.6l3 7.8 4.6-4.6L21 17.6z"/><path fill="currentColor" d="M3 18.4h18v2.8H3z"/><circle cx="8" cy="19.8" r=".9" ${K}/><circle cx="12" cy="19.8" r=".9" ${K}/><circle cx="16" cy="19.8" r=".9" ${K}/>`,
+      sword:    ICONS.power
+    };
+    function gi(key, cls = 'ico') {
+      const body = GI[key] || ICONS[key] || EMBLEMS[key];
+      return body ? svg(24, body, cls) : '';
+    }
+
+    const FACTION = {
+      shield:  { title: 'Knight',   sub: 'Shield' },
+      dagger:  { title: 'Rogue',    sub: 'Dagger' },
+      sun:     { title: 'Cleric',   sub: 'Sun' },
+      star:    { title: 'Mage',     sub: 'Star' },
+      neutral: { title: 'Gear',     sub: 'Neutral' },
+      wound:   { title: 'Curse',    sub: 'Wound' },
+      wild:    { title: 'Treasure', sub: 'Wild' }
+    };
+
+    // Shared gradients for the card art. Injected once into the page.
+    const SVG_DEFS = `
+      <svg id="svg-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+        ${[
+          ['shield',  '#f4f8ff', '#9db6dc', '#3d5684'],
+          ['dagger',  '#e6fff3', '#5fd1a2', '#155c45'],
+          ['sun',     '#fff8dc', '#f3c14e', '#94600f'],
+          ['star',    '#f7eeff', '#c49bff', '#5a2ea0'],
+          ['neutral', '#fbe8cc', '#cc9a62', '#6b4526'],
+          ['wound',   '#ffd0d0', '#d23a3a', '#5c0c0c'],
+          ['wild',    '#fff3c4', '#ff9fc0', '#7b4cd8']
+        ].map(([id, a, b, c]) => `
+          <linearGradient id="gl-${id}" x1="0" y1="0" x2="0.35" y2="1">
+            <stop offset="0" stop-color="${a}"/><stop offset=".48" stop-color="${b}"/><stop offset="1" stop-color="${c}"/>
+          </linearGradient>`).join('')}
+        ${['shield','dagger','sun','star','neutral','wound','wild'].map(id => `
+          <linearGradient id="gs-${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="22" y2="64">
+            <stop offset="0" stop-color="${{shield:'#f4f8ff',dagger:'#e6fff3',sun:'#fff8dc',star:'#f7eeff',neutral:'#fbe8cc',wound:'#ffd0d0',wild:'#fff3c4'}[id]}"/>
+            <stop offset="1" stop-color="${{shield:'#7f9cc8',dagger:'#3fb887',sun:'#d9a032',star:'#a57ae8',neutral:'#b07f4c',wound:'#b52a2a',wild:'#c58bff'}[id]}"/>
+          </linearGradient>`).join('')}
+        <linearGradient id="gl-flame" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#ff6a1a"/><stop offset=".55" stop-color="#ffb02e"/><stop offset="1" stop-color="#fff1a8"/>
+        </linearGradient>
+        <linearGradient id="gl-gold" x1="0" y1="0" x2="0.3" y2="1">
+          <stop offset="0" stop-color="#fff6cf"/><stop offset=".5" stop-color="#f1bb3e"/><stop offset="1" stop-color="#8a5a0c"/>
+        </linearGradient>
+        <linearGradient id="gl-ruby" x1="0" y1="0" x2="0.4" y2="1">
+          <stop offset="0" stop-color="#ffd1d9"/><stop offset=".5" stop-color="#f43f5e"/><stop offset="1" stop-color="#6b0b1e"/>
+        </linearGradient>
+      </defs></svg>`;
+
+    // 64×64 card art. F = faction metal, D = engraved shadow, H = highlight.
+    const F = 'fill="url(#gl-FACTION)"';
+    const D = 'fill="#06080d" fill-opacity=".5"';
+    const H = 'fill="#fff" fill-opacity=".38"';
+    const SD = 'stroke="#06080d" stroke-opacity=".55"';
+    const SH = 'stroke="#fff" stroke-opacity=".45"';
+    const sparkle = (x, y, r, attr = F) =>
+      `<path ${attr} d="M${x} ${y - r}l${r * 0.28} ${r * 0.72} ${r * 0.72} ${r * 0.28}-${r * 0.72} ${r * 0.28}-${r * 0.28} ${r * 0.72}-${r * 0.28}-${r * 0.72}-${r * 0.72}-${r * 0.28} ${r * 0.72}-${r * 0.28}z"/>`;
+    const rays = (cx, cy, r1, r2, n, start = 0, sweep = 360, width = 3) => {
+      let out = '';
+      for (let i = 0; i < n; i++) {
+        const a = (start + (sweep / (sweep === 360 ? n : n - 1)) * i) * Math.PI / 180;
+        out += `<path d="M${(cx + Math.cos(a) * r1).toFixed(1)} ${(cy - Math.sin(a) * r1).toFixed(1)}L${(cx + Math.cos(a) * r2).toFixed(1)} ${(cy - Math.sin(a) * r2).toFixed(1)}" stroke="url(#gs-FACTION)" stroke-width="${width}" stroke-linecap="round"/>`;
+      }
+      return out;
+    };
+    const heaterShield = `M32 5l21 7.4v15.4c0 13.4-8.4 23.6-21 30.6-12.6-7-21-17.2-21-30.6V12.4z`;
+
+    const CARD_ART = {
+      copper_coin: `
+        <circle cx="32" cy="32" r="23" fill="url(#gl-gold)"/>
+        <circle cx="32" cy="32" r="18" fill="none" ${SD} stroke-width="1.6"/>
+        <circle cx="32" cy="32" r="20.5" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1" stroke-dasharray="1.5 2.2"/>
+        <path ${D} d="M22 38l2.2-12 5.3 5.4L32 24l2.5 7.4 5.3-5.4L42 38z"/><path ${D} d="M22 39.5h20v3H22z"/>
+        <path d="M14.5 25a19 19 0 0 1 12-11.5" ${SH} stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+      torch: `
+        <path ${F} d="M27 33h10l-2.2 25h-5.6z"/>
+        <path ${D} d="M27.4 38h9.2v2.6h-9.2zM27.9 45h8.2v2.6h-8.2z"/>
+        <path ${F} d="M22 27.5h20l-3.4 6.5H25.4z"/><path ${H} d="M23 28.5h18l-.6 1.2H23.6z"/>
+        <path fill="url(#gl-flame)" d="M32 3c3.2 7 11.5 10 11.5 18.4a11.5 11.5 0 0 1-23 0c0-5.2 3-8.4 5.2-10.6.1 3.2 1.1 5.3 3.1 6.3C27.8 12 30 7 32 3z"/>
+        <path fill="#fffbe0" fill-opacity=".85" d="M32 13.5c1.6 4 5.2 6.1 5.2 10.2a5.2 5.2 0 0 1-10.4 0c0-2.6 1.5-4.1 2.6-5.2.2 1.6.8 2.5 1.8 2.9-.2-3 0-5.6.8-7.9z"/>`,
+      wound: `
+        <path ${F} d="M30 5c9.5 12.6 16.5 21.6 16.5 30.8a16.5 16.5 0 0 1-33 0C13.5 26.6 20.5 17.6 30 5z"/>
+        <path d="M28 20l5 6.5-4 5 5 6.5-3 5" ${SD} stroke-width="2" fill="none" stroke-linejoin="round"/>
+        <path d="M20.5 33a10 10 0 0 0 3.5 11" ${SH} stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path ${F} d="M50 40c2.4 3.4 4.4 5.8 4.4 8.2a4.4 4.4 0 0 1-8.8 0c0-2.4 2-4.8 4.4-8.2z"/>
+        <path ${F} d="M47 54c1.4 2 2.6 3.4 2.6 4.8a2.6 2.6 0 0 1-5.2 0c0-1.4 1.2-2.8 2.6-4.8z" fill-opacity=".8"/>`,
+      iron_guard: `
+        <path ${F} d="${heaterShield}"/>
+        <path d="M32 10.4l16 5.6v11.8c0 10.4-6.4 18.4-16 24-9.6-5.6-16-13.6-16-24V16z" fill="none" ${SD} stroke-width="1.6"/>
+        <path ${D} d="M29.6 14.5h4.8v12.3h12v4.8h-12v16.5h-4.8V31.6h-12v-4.8h12z"/>
+        <circle cx="32" cy="29.2" r="4.6" fill="url(#gl-FACTION)"/><circle cx="30.6" cy="27.8" r="1.4" ${H}/>
+        <path d="M15 14.5l14-5" ${SH} stroke-width="2" stroke-linecap="round"/>`,
+      shield_bash: `
+        <path ${F} transform="rotate(-14 26 32)" d="M26 10l17 6v12.5c0 11-6.8 19.4-17 25.2-10.2-5.8-17-14.2-17-25.2V16z"/>
+        <path ${D} transform="rotate(-14 26 32)" d="M24 16h4v32h-4z"/>
+        <path d="M47 14l9-7M50 27h11M47 40l9 7" stroke="url(#gs-FACTION)" stroke-width="3.4" stroke-linecap="round"/>
+        ${sparkle(54, 27, 5)}`,
+      pickpocket: `
+        <path ${F} d="M21 25c-6.4 6.2-10 13.8-10 19.6C11 53 20 57 32 57s21-4 21-12.4C53 38.8 49.4 31.2 43 25z"/>
+        <path ${F} d="M24 16.5h16l-3.2 7H27.2z"/><path ${D} d="M23.5 23.2h17v2.8h-17z"/>
+        <path d="M17 44c1.6 5 7 7.6 13 7.8" ${SH} stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <circle cx="47" cy="13" r="7.5" fill="url(#gl-gold)"/><circle cx="47" cy="13" r="5" fill="none" ${SD} stroke-width="1.2"/>
+        <path ${D} d="M28 38h8v8h-8z" transform="rotate(45 32 42)"/>`,
+      quickstep: `
+        <path ${F} d="M25 9h12.5v20.5l10.2 5c3 1.4 5.1 4.3 5.1 7.6V47H19v-8.5l6-6z"/>
+        <path ${D} d="M19 47h33.8v4.6H19z"/><path ${D} d="M26 14h11v2.2H26zM26 19h11v2.2H26z"/>
+        <path ${F} d="M25 17C15 15.4 8.5 19 4 25.8c6.2-2.2 10.6-2.2 14.6-.4-5 1.2-8.6 4.4-10.6 8.6 5.2-3.2 10.4-4.4 17-3.4z"/>
+        <path d="M8 26l10-2M10 32l11-3.4" ${SD} stroke-width="1.2"/>`,
+      mending_light: `
+        ${rays(32, 30, 22, 29, 7, 0, 180, 2.8)}
+        <path ${F} d="M32 55S10 41.4 10 26.4a11 11 0 0 1 22-3 11 11 0 0 1 22 3C54 41.4 32 55 32 55z"/>
+        <path fill="#fff" fill-opacity=".85" d="M29 23.5h6v6h6v6h-6v6h-6v-6h-6v-6h6z"/>
+        <path d="M15 24a7 7 0 0 1 6-6" ${SH} stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+      smite: `
+        <path ${F} d="M30 24h4v35h-4z"/><path ${D} d="M29.4 44h5.2v3h-5.2zM29.4 50h5.2v3h-5.2z"/>
+        <path ${F} d="M15 10h34l4.5 7.5-4.5 7.5H15l-4.5-7.5z"/>
+        <path ${D} d="M27.5 10h9v15h-9z"/><path ${F} d="M30 10l2-7 2 7z"/>
+        <path d="M16.5 12.5h31" ${SH} stroke-width="1.6"/>
+        ${sparkle(55, 38, 5)}${sparkle(9, 40, 4)}`,
+      arcane_spark: `
+        <path ${F} d="M32 4l5.4 21.6L59 31l-21.6 5.4L32 58l-5.4-21.6L5 31l21.6-5.4z"/>
+        <path d="M32 12v38M13 31h38" ${SD} stroke-width="1"/>
+        <circle cx="32" cy="31" r="4" fill="#fff" fill-opacity=".85"/>
+        ${sparkle(51, 10, 6)}${sparkle(12, 50, 4.5)}${sparkle(52, 52, 3)}`,
+      focus: `
+        <path ${F} d="M3 32C11 18 21 12 32 12s21 6 29 20c-8 14-18 20-29 20S11 46 3 32z"/>
+        <circle cx="32" cy="32" r="11" fill="#06080d" fill-opacity=".72"/>
+        <circle cx="32" cy="32" r="7" fill="none" stroke="url(#gs-FACTION)" stroke-width="2"/>
+        ${sparkle(32, 32, 4.5, 'fill="#fff" fill-opacity=".92"')}
+        <path d="M12 26c5-6 12-9 20-9" ${SH} stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+      aegis_wall: `
+        <path ${F} d="M13 7h38v32c0 10.6-8.4 17-19 21-10.6-4-19-10.4-19-21z"/>
+        <path d="M17 11h30v28c0 8.4-6.6 13.6-15 16.8-8.4-3.2-15-8.4-15-16.8z" fill="none" ${SD} stroke-width="1.4"/>
+        <path ${D} d="M32 20l3.2 6.6 7.2 1-5.2 5 1.2 7.2L32 36.4l-6.4 3.4 1.2-7.2-5.2-5 7.2-1z"/>
+        <circle cx="18" cy="12" r="1.6" ${D}/><circle cx="46" cy="12" r="1.6" ${D}/><circle cx="18" cy="38" r="1.6" ${D}/><circle cx="46" cy="38" r="1.6" ${D}/>
+        <path d="M16 10h18" ${SH} stroke-width="2" stroke-linecap="round"/>`,
+      vanguard_strike: `
+        <path ${F} d="M29.6 4h4.8l2.4 6v29H27.2V10z"/><path ${D} d="M31.3 10h1.4v27h-1.4z"/>
+        <path ${F} d="M17 39h30v4.6H17z"/><path ${D} d="M29.4 43.6h5.2v10.4h-5.2z"/><circle cx="32" cy="57.5" r="3.8" fill="url(#gl-FACTION)"/>
+        <path d="M10 18l9 6M8 28l10 2M54 18l-9 6M56 28l-10 2" stroke="url(#gs-FACTION)" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>
+        <path d="M30 11v26" ${SH} stroke-width="1"/>`,
+      bastion_mastery: `
+        <path ${F} d="M14 20h6.5v-6.5h6v6.5h11v-6.5h6v6.5H50v39H14z"/>
+        <path ${D} d="M26.5 59V47a5.5 5.5 0 0 1 11 0v12z"/><path ${D} d="M20.5 27h4.5v8h-4.5zM39 27h4.5v8H39z"/>
+        <path d="M14 38h36M14 31h6M44 31h6" ${SD} stroke-width="1"/>
+        <path d="M32 2v12" stroke="url(#gs-FACTION)" stroke-width="2"/><path ${F} d="M33 2h11l-3.5 3.5L44 9H33z"/>
+        <path d="M16 22h4.5" ${SH} stroke-width="1.6"/>`,
+      shadowstep: `
+        <path ${F} d="M40 6a25 25 0 1 0 17 40A21 21 0 0 1 40 6z"/>
+        <path d="M24 13a20 20 0 0 0-8 12" ${SH} stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M6 54l12-7M11 60l12-7M3 47l9-5" stroke="url(#gs-FACTION)" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
+        ${sparkle(50, 18, 4)}${sparkle(56, 30, 2.6)}`,
+      cutthroat: `
+        <path ${F} d="M52 5C46.4 16 37.6 26 26.4 34.4l4.6 4.6C42.6 30 51 19.4 52 5z"/>
+        <path d="M49 10C44 19 37 27 29 33" ${SH} stroke-width="1.4" fill="none"/>
+        <path ${F} d="M17.6 33.8l13.6 13.6 3.2-3.2-13.6-13.6z"/>
+        <path ${F} d="M17.4 45l3.6 3.6-8.4 8.4-3.6-3.6z" opacity=".8"/><path ${D} d="M15.8 47.2l1.6 1.6-5 5-1.6-1.6z"/>
+        <circle cx="9.6" cy="55.4" r="3.4" fill="url(#gl-FACTION)"/>
+        <path ${F} d="M44 48c1.8 2.6 3.4 4.4 3.4 6.2a3.4 3.4 0 0 1-6.8 0c0-1.8 1.6-3.6 3.4-6.2z" opacity=".7"/>`,
+      master_assassin: `
+        <path d="M6 59L24 41M58 59L40 41" stroke="url(#gs-FACTION)" stroke-width="3.6" stroke-linecap="round"/>
+        <path ${F} d="M32 7C19.6 7 11.4 15.4 11.4 26.8c0 6.4 3 10.6 7.4 12.8v7.6h26.4v-7.6c4.4-2.2 7.4-6.4 7.4-12.8C52.6 15.4 44.4 7 32 7z"/>
+        <ellipse cx="23.8" cy="28" rx="5.4" ry="5.8" fill="#06080d" fill-opacity=".78"/><ellipse cx="40.2" cy="28" rx="5.4" ry="5.8" fill="#06080d" fill-opacity=".78"/>
+        <circle cx="24.6" cy="28.6" r="1.4" fill="#ff5d5d"/><circle cx="41" cy="28.6" r="1.4" fill="#ff5d5d"/>
+        <path ${D} d="M32 33l-3.4 5.4h6.8z"/><path d="M24 47.2v-5M29.4 47.2v-5M34.6 47.2v-5M40 47.2v-5" ${SD} stroke-width="1.6"/>
+        <path d="M16.5 19a17 17 0 0 1 9-8" ${SH} stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+      radiant_ward: `
+        <path ${F} d="${heaterShield}"/>
+        <path d="M32 10.4l16 5.6v11.8c0 10.4-6.4 18.4-16 24-9.6-5.6-16-13.6-16-24V16z" fill="none" ${SD} stroke-width="1.4"/>
+        <circle cx="32" cy="29" r="7" fill="#fff" fill-opacity=".85"/>
+        <g stroke="#fff" stroke-opacity=".85" stroke-width="2" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a => { const r = a * Math.PI / 180; return `<path d="M${(32 + Math.cos(r) * 10).toFixed(1)} ${(29 - Math.sin(r) * 10).toFixed(1)}L${(32 + Math.cos(r) * 14).toFixed(1)} ${(29 - Math.sin(r) * 14).toFixed(1)}"/>`; }).join('')}</g>`,
+      dawnbringer: `
+        ${rays(32, 44, 25, 31, 7, 0, 180, 3)}
+        <path ${F} d="M11 44a21 21 0 0 1 42 0z"/>
+        <path d="M17 38a16 16 0 0 1 10-11" ${SH} stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M5 48.5h54M13 54h38M21 59.5h22" stroke="url(#gs-FACTION)" stroke-width="2.6" stroke-linecap="round"/>`,
+      solar_flare: `
+        ${rays(32, 32, 16, 29, 8, 0, 360, 3.6)}${rays(32, 32, 16, 23, 8, 22.5, 360, 2.4)}
+        <circle cx="32" cy="32" r="13.5" ${F}/>
+        <circle cx="32" cy="32" r="9" fill="#fff" fill-opacity=".35"/>
+        <path d="M24 26a10 10 0 0 1 6-5" ${SH} stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+      arcane_bolt: `
+        <path ${F} d="M39 3L14 36h14.5l-6.5 25 29-35H36.5z"/>
+        <path d="M36 8L20 32" ${SH} stroke-width="1.8" stroke-linecap="round"/>
+        ${sparkle(12, 14, 5)}${sparkle(54, 46, 4.5)}${sparkle(48, 8, 3)}`,
+      mana_surge: `
+        <path ${F} d="M32 4l9.5 15L32 59l-9.5-40z"/>
+        <path ${F} d="M17 21l6.5 10.5L17 55l-6.5-23.5z" opacity=".9"/><path ${F} d="M47 21l6.5 10.5L47 55l-6.5-23.5z" opacity=".9"/>
+        <path d="M32 4v55M22.5 19h19M10.5 31.5h13M40.5 31.5h13" ${SD} stroke-width="1"/>
+        <path d="M30 9l-5 9" ${SH} stroke-width="1.8" stroke-linecap="round"/>
+        <path ${D} d="M6 59h52l-4-4H10z"/>`,
+      meteor_storm: `
+        <path ${F} d="M33 31L5 3h7l26 22z" opacity=".55"/><path ${F} d="M40 29L23 2h5.5l17.5 24z" opacity=".4"/><path ${F} d="M31 38L3 22l1.2-4.6L35 33z" opacity=".4"/>
+        <circle cx="42" cy="41" r="12" fill="url(#gl-flame)"/>
+        <circle cx="38" cy="38" r="2.6" ${D}/><circle cx="46.5" cy="44" r="3.2" ${D}/><circle cx="44" cy="35.5" r="1.6" ${D}/>
+        <circle cx="14" cy="50" r="4" fill="url(#gl-flame)"/><circle cx="56" cy="14" r="3" fill="url(#gl-flame)"/>`,
+      merchants_pack: `
+        <path ${F} d="M17 19c0-6.4 6.6-10.6 15-10.6S47 12.6 47 19v34c0 3-2.4 5.4-5.4 5.4H22.4c-3 0-5.4-2.4-5.4-5.4z"/>
+        <path ${D} d="M17 21h30v12.4c-8.6 4.2-21.4 4.2-30 0z"/><path ${F} d="M29 29.5h6v6.5h-6z"/><path ${D} d="M31 31.5h2v2.5h-2z"/>
+        <path d="M21 41v10h22V41" ${SD} stroke-width="1.4" fill="none"/>
+        <path d="M24 11c-2 1.4-3.6 3.6-4 6" ${SH} stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <circle cx="51" cy="51" r="7.5" fill="url(#gl-gold)"/><circle cx="51" cy="51" r="5" fill="none" ${SD} stroke-width="1.2"/>`,
+      dungeon_map: `
+        <path ${F} d="M12 13h37c4 0 6.5 2.8 6.5 6.2v29.6c0 3.4-2.5 6.2-6.5 6.2H15c-4 0-6.5-2.8-6.5-6.2V16.2z"/>
+        <path d="M8.5 17a4.6 4.6 0 0 0 9.2 0 4.6 4.6 0 0 0-9.2 0zM46.3 51a4.6 4.6 0 0 0 9.2 0" ${SD} stroke-width="1.4" fill="none"/>
+        <path d="M17 46c6-3.4 7.4-12.4 15-12.6 7.6-.2 9.6-7.4 11.4-11.4" ${SD} stroke-width="2" stroke-dasharray="2.6 2.6" fill="none"/>
+        <path d="M41 17l6.8 6.8M47.8 17L41 23.8" stroke="#b91c1c" stroke-width="2.8" stroke-linecap="round"/>
+        <path ${D} d="M14 38h6v6h-6zM23 24h4v8h-4z"/>`,
+      dragonheart: `
+        <path fill="url(#gl-flame)" opacity=".85" d="M14 22c-4-5-3-12 2-16 0 5 3 7 6 8-2-4 0-9 4-11 0 5 2 8 6 10 4-2 6-5 6-10 4 2 6 7 4 11 3-1 6-3 6-8 5 4 6 11 2 16z"/>
+        <path fill="url(#gl-ruby)" d="M32 58L7 29.5l8.4-14.2h33.2L57 29.5z"/>
+        <path d="M7 29.5h50M15.4 15.3l8.3 14.2 8.3-14.2 8.3 14.2 8.3-14.2M23.7 29.5L32 58l8.3-28.5" stroke="#3a0612" stroke-opacity=".55" stroke-width="1.2" fill="none"/>
+        <path ${H} d="M17 18l6 10h-9z"/>${sparkle(48, 44, 3.5, 'fill="#fff" fill-opacity=".9"')}`,
+      crown_of_the_abyss: `
+        <path fill="url(#gl-gold)" d="M7 46L11 17l12.5 12.5L32 11l8.5 18.5L53 17l4 29z"/>
+        <path fill="url(#gl-gold)" d="M7 46h50v9H7z"/><path ${D} d="M7 46h50v1.8H7z"/>
+        <circle cx="11" cy="16" r="3.2" fill="url(#gl-ruby)"/><circle cx="32" cy="9.5" r="3.8" fill="url(#gl-ruby)"/><circle cx="53" cy="16" r="3.2" fill="url(#gl-ruby)"/>
+        <circle cx="20" cy="50.5" r="2.6" fill="#6fd3ff"/><circle cx="32" cy="50.5" r="3.2" fill="url(#gl-ruby)"/><circle cx="44" cy="50.5" r="2.6" fill="#8cffc1"/>
+        <path d="M14 40l3-14M24 36l4-12" ${SH} stroke-width="1.8" stroke-linecap="round"/>`,
+      astral_blade: `
+        <path fill="url(#gl-wild)" d="M55 5l4 4-31.5 31.5-4-4z"/>
+        <path d="M56.4 7.6L27 37" ${SH} stroke-width="1.2"/>
+        <path fill="url(#gl-gold)" d="M18 35.5l10.5 10.5 3-3L21 32.5z"/>
+        <path ${D} d="M15.6 43.6l4.8 4.8-7 7-4.8-4.8z"/><circle cx="8.6" cy="55.4" r="3.6" fill="url(#gl-gold)"/>
+        ${sparkle(20, 14, 6, 'fill="#fff" fill-opacity=".9"')}${sparkle(48, 44, 5, 'fill="url(#gl-wild)"')}${sparkle(34, 8, 3, 'fill="#fff" fill-opacity=".8"')}${sparkle(56, 28, 2.6, 'fill="#fff" fill-opacity=".8"')}`
+    };
+
+    function cardArt(card) {
+      const body = CARD_ART[card.id] || EMBLEMS[card.symbol];
+      return `<svg class="pc-glyph" viewBox="0 0 64 64" aria-hidden="true">${body.replace(/FACTION/g, card.symbol)}</svg>`;
+    }
+
+    function rarityOf(card) {
+      if (card.isTreasure) return 'legendary';
+      if (card.unplayable) return 'curse';
+      if (!card.cost) return 'starter';
+      if (card.cost <= 3) return 'uncommon';
+      if (card.cost <= 5) return 'rare';
+      return 'epic';
+    }
+
+    const CARD_ORDER = Object.keys(CARD_DB);
+    function collectorNo(card) {
+      const i = CARD_ORDER.indexOf(card.id);
+      return `${String(i + 1).padStart(3, '0')}/${String(CARD_ORDER.length).padStart(3, '0')}`;
+    }
+
+    // Turn rules text such as "+2 Power, Draw 1" into icon tokens.
+    function iconText(text) {
+      const tok = (kind, iconKey, label) => `<span class="pc-tok t-${kind}">${svg(24, ICONS[iconKey])}${label}</span>`;
+      return text
+        .replace(/\s*•\s*Wild( Symbol)?/g, '')
+        .replace(/([+-]\d+) Power \(Ranged\)/g, (_, n) => tok('range', 'range', `${n}<span class="pc-note" style="font-style:normal">&nbsp;ranged</span>`))
+        .replace(/([+-]\d+) Gold/g, (_, n) => tok('gold', 'gold', n))
+        .replace(/([+-]\d+) Power/g, (_, n) => tok('power', 'power', n))
+        .replace(/([+-]\d+) Block/g, (_, n) => tok('block', 'block', n))
+        .replace(/([+-]\d+) Steps?/g, (_, n) => tok('step', 'step', n))
+        .replace(/([+-]\d+)B\b/g, (_, n) => tok('block', 'block', n))
+        .replace(/Draw (\d+)/g, (_, n) => tok('draw', 'draw', `Draw ${n}`))
+        .replace(/Heal (\d+)/g, (_, n) => tok('heal', 'heal', `Heal ${n}`))
+        .replace(/Trash (\d+) Wound/g, (_, n) => tok('trash', 'trash', `Trash ${n} Wound`))
+        .replace(/Trash (\d+) card/g, (_, n) => tok('trash', 'trash', `Trash ${n}`))
+        .replace(/Discard (\d+)/g, (_, n) => tok('draw', 'discard', `Discard ${n}`))
+        .replace(/All players draw (\d+)/g, (_, n) => tok('ally', 'ally', `All draw ${n}`))
+        .replace(/Allies on tile/g, () => tok('ally', 'ally', 'Allies here'))
+        .replace(/\bOR\b/g, '<span class="pc-or">OR</span>')
+        .replace(/, /g, ' ')
+        .replace(/\((Solo: [^)]*)\)/g, '<span class="pc-note">($1)</span>');
+    }
+
+    /**
+     * Render a card face.
+     * opts.size: 'sm' | 'md' | 'lg'
+     * opts.tag / opts.onclick: element and click handler
+     * opts.ready, opts.dim, opts.done: visual states
+     * opts.ribbon / opts.zone: small labels on the art
+     * opts.costState: 'short' when the player cannot afford it
+     */
+    function renderCard(card, opts = {}) {
+      const sym = card.symbol;
+      const fac = FACTION[sym] || FACTION.neutral;
+      const rarity = rarityOf(card);
+      const foil = rarity === 'epic' || rarity === 'legendary';
+      const classes = [
+        'pcard', `pc-${sym}`, `pc-${opts.size || 'md'}`,
+        foil ? 'pc-foil' : '', rarity === 'legendary' ? 'pc-legend' : '',
+        opts.ready ? 'pc-ready' : '', opts.dim ? 'pc-dim' : '', opts.done ? 'pc-done' : '',
+        card.unplayable ? 'pc-dead' : '', opts.onclick ? 'pc-clickable' : '', opts.extraClass || '',
+        card.combo && card.combo.text.length > 28 ? 'pc-dense' : ''
+      ].filter(Boolean).join(' ');
+      const tag = opts.onclick ? 'button' : 'div';
+      const costCls = card.isTreasure || card.unplayable || !card.cost ? 'pc-cost pc-cost-free' : `pc-cost ${opts.costState === 'short' ? 'pc-cost-short' : ''}`;
+      const costLabel = card.isTreasure ? svg(24, EMBLEMS.wild) : (card.unplayable ? svg(24, ICONS.wound) : (card.cost || 0));
+      const combo = card.combo ? `
+        <div class="pc-combo">
+          <span class="pc-pips">${Array.from({ length: card.combo.req }, () => `<span class="pc-pip">${svg(24, EMBLEMS[card.combo.symbol])}</span>`).join('')}</span>
+          <span class="pc-combo-text"><span class="pc-combo-label">${card.combo.req > 1 ? 'Mastery' : 'Combo'}${card.comboTriggered ? ' ✓' : ''}</span>${iconText(card.combo.text)}</span>
+        </div>` : '';
+      const body = card.unplayable
+        ? `<div class="pc-note" style="font-style:normal">Cannot be played. Takes up space in your hand until trashed.</div>`
+        : `<div class="pc-effects">${iconText(card.baseText)}</div>${card.isTreasure ? `<div class="pc-note">Matches every symbol</div>` : ''}`;
+      return `
+        <${tag} class="${classes}" ${opts.onclick ? `onclick="${opts.onclick}"` : ''} ${opts.title ? `title="${opts.title}"` : ''} data-tilt>
+          <div class="pc-inner">
+            <div class="pc-head">
+              <span class="${costCls}">${costLabel}</span>
+              <span class="pc-name ${card.name.length > 14 ? 'pc-long' : ''}">${card.name}</span>
+            </div>
+            <div class="pc-art">
+              <span class="pc-corner tl"></span><span class="pc-corner tr"></span><span class="pc-corner bl"></span><span class="pc-corner br"></span>
+              ${cardArt(card)}
+              ${opts.zone ? `<span class="pc-ribbon pc-ribbon-zone">${opts.zone}</span>` : ''}
+              ${opts.ribbon ? `<span class="pc-ribbon">${opts.ribbon}</span>` : ''}
+            </div>
+            <div class="pc-type">${svg(24, EMBLEMS[sym] || EMBLEMS.neutral)}<span>${fac.title} · ${fac.sub}</span><span class="pc-gem r-${rarity}" title="${rarity}"></span></div>
+            <div class="pc-rules">${body}${combo}</div>
+            <div class="pc-foot"><span>DLV · ${collectorNo(card)}</span><span>${rarity}</span></div>
+          </div>
+          <span class="pc-glare"></span>
+        </${tag}>`;
+    }
+
+    // Tilt and glare follow the pointer on any card.
+    document.addEventListener('pointermove', e => {
+      const card = e.target.closest && e.target.closest('[data-tilt]');
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      card.style.setProperty('--ry', `${(x - 0.5) * 14}deg`);
+      card.style.setProperty('--rx', `${(0.5 - y) * 12}deg`);
+      card.style.setProperty('--gx', `${x * 100}%`);
+      card.style.setProperty('--gy', `${y * 100}%`);
+    });
+    document.addEventListener('pointerout', e => {
+      const card = e.target.closest && e.target.closest('[data-tilt]');
+      if (card && !card.contains(e.relatedTarget)) {
+        ['--rx', '--ry'].forEach(v => card.style.removeProperty(v));
+      }
+    });
+
+    function openCodexModal() {
+      const groups = [
+        ['Starters', id => !CARD_DB[id].copies && !CARD_DB[id].isTreasure],
+        ['Dungeon Store', id => !!CARD_DB[id].copies],
+        ['Boss Treasures', id => !!CARD_DB[id].isTreasure]
+      ];
+      const body = groups.map(([label, test]) => `
+        <div>
+          <h4 class="font-serif text-sm font-bold text-gold-300 tracking-wider uppercase mb-2">${label}</h4>
+          <div class="flex flex-wrap gap-3">${CARD_ORDER.filter(test).map(id => renderCard(CARD_DB[id], { size: 'sm' })).join('')}</div>
+        </div>`).join('');
+      openModal(`${svg(24, ICONS.codex, 'ico text-gold-300')} Card Codex · ${CARD_ORDER.length} Cards`, body,
+        `<button onclick="closeModal()" class="fantasy-btn px-5 py-1.5 rounded-lg text-xs">Close</button>`, true, { wide: true });
+    }
+
+    document.body.insertAdjacentHTML('afterbegin', SVG_DEFS);
+
     // Creature Templates
     const CREATURE_TEMPLATES = [
-      { name: 'Goblin Raider',  icon: '👺', hp: 5,  atk: 2, bountyGold: 2, bountyDraw: 0 },
-      { name: 'Skeleton Guard', icon: '💀', hp: 6,  atk: 3, bountyGold: 2, bountyDraw: 0 },
-      { name: 'Cave Spider',    icon: '🕷️', hp: 5,  atk: 3, bountyGold: 1, bountyDraw: 1 },
-      { name: 'Shadow Stalker', icon: '👤', hp: 7,  atk: 4, bountyGold: 2, bountyDraw: 1 },
-      { name: 'Orc Brute',      icon: '👹', hp: 9,  atk: 4, bountyGold: 3, bountyDraw: 0 },
-      { name: 'Stone Gargoyle', icon: '🗿', hp: 10, atk: 3, bountyGold: 3, bountyDraw: 1 }
+      { name: 'Goblin Raider',  icon: 'goblin', hp: 5,  atk: 2, bountyGold: 2, bountyDraw: 0 },
+      { name: 'Skeleton Guard', icon: 'skull', hp: 6,  atk: 3, bountyGold: 2, bountyDraw: 0 },
+      { name: 'Cave Spider',    icon: 'spider', hp: 5,  atk: 3, bountyGold: 1, bountyDraw: 1 },
+      { name: 'Shadow Stalker', icon: 'shadow', hp: 7,  atk: 4, bountyGold: 2, bountyDraw: 1 },
+      { name: 'Orc Brute',      icon: 'orc', hp: 9,  atk: 4, bountyGold: 3, bountyDraw: 0 },
+      { name: 'Stone Gargoyle', icon: 'gargoyle', hp: 10, atk: 3, bountyGold: 3, bountyDraw: 1 }
     ];
 
     // Standard 16-card Creature Attack Deck
     function createCreatureAttackDeck() {
       const cards = [
-        ...Array(3).fill({ name: 'Savage Strike', icon: '🪓', atkMod: 2,  desc: 'Base + 2 damage' }),
-        ...Array(3).fill({ name: 'Fortify',       icon: '🛡️', atkMod: 0,  armor: 3, desc: 'Base dmg, +3 Armor' }),
-        ...Array(3).fill({ name: 'Venom',         icon: '🧪', atkMod: -1, wound: 1, desc: 'Base - 1 dmg, +1 Wound' }),
-        ...Array(3).fill({ name: 'Heavy Cleave',  icon: '⚔️', atkMod: 1,  desc: 'Base + 1 damage' }),
-        ...Array(2).fill({ name: 'Reckless Lunge',icon: '💥', atkMod: 3,  selfDmg: 2, desc: 'Base + 3 dmg, enemy takes 2 dmg' }),
-        ...Array(2).fill({ name: 'Iron Scales',   icon: '🪨', atkMod: -1, armor: 4, desc: 'Base - 1 dmg, +4 Armor' })
+        ...Array(3).fill({ name: 'Savage Strike', icon: 'axe', atkMod: 2,  desc: 'Base + 2 damage' }),
+        ...Array(3).fill({ name: 'Fortify',       icon: 'block', atkMod: 0,  armor: 3, desc: 'Base dmg, +3 Armor' }),
+        ...Array(3).fill({ name: 'Venom',         icon: 'venom', atkMod: -1, wound: 1, desc: 'Base - 1 dmg, +1 Wound' }),
+        ...Array(3).fill({ name: 'Heavy Cleave',  icon: 'power', atkMod: 1,  desc: 'Base + 1 damage' }),
+        ...Array(2).fill({ name: 'Reckless Lunge',icon: 'burst', atkMod: 3,  selfDmg: 2, desc: 'Base + 3 dmg, enemy takes 2 dmg' }),
+        ...Array(2).fill({ name: 'Iron Scales',   icon: 'rock', atkMod: -1, armor: 4, desc: 'Base - 1 dmg, +4 Armor' })
       ];
       return shuffle(cards.map(c => ({ ...c })));
     }
@@ -744,61 +1460,61 @@
     // Floor Bosses & Unique 8-Card Attack Decks
     const BOSS_TEMPLATES = [
       {
-        floor: 1, name: 'Crypt Lich', icon: '🧙‍♂️', hp: 20, atk: 4, bountyGold: 5,
+        floor: 1, name: 'Crypt Lich', icon: 'lich', hp: 20, atk: 4, bountyGold: 5,
         treasure: 'dragonheart',
         makeDeck: () => shuffle([
-          { name: 'Soul Drain',   icon: '👻', atkMod: 0,  healBoss: 3, desc: 'Base dmg, Boss heals 3 HP' },
-          { name: 'Soul Drain',   icon: '👻', atkMod: 0,  healBoss: 3, desc: 'Base dmg, Boss heals 3 HP' },
-          { name: 'Bone Shield',  icon: '🦴', atkMod: -1, armor: 5,    desc: 'Base - 1 dmg, +5 Armor' },
-          { name: 'Bone Shield',  icon: '🦴', atkMod: -1, armor: 5,    desc: 'Base - 1 dmg, +5 Armor' },
-          { name: 'Death Nova',   icon: '💀', atkMod: 3,  aoe: true,   desc: 'Base + 3 dmg to ALL in room' },
-          { name: 'Death Nova',   icon: '💀', atkMod: 3,  aoe: true,   desc: 'Base + 3 dmg to ALL in room' },
-          { name: 'Cursed Touch', icon: '🩸', atkMod: 0,  wound: 1,    desc: 'Base dmg + 1 Wound' },
-          { name: 'Cursed Touch', icon: '🩸', atkMod: 0,  wound: 1,    desc: 'Base dmg + 1 Wound' }
+          { name: 'Soul Drain',   icon: 'ghost', atkMod: 0,  healBoss: 3, desc: 'Base dmg, Boss heals 3 HP' },
+          { name: 'Soul Drain',   icon: 'ghost', atkMod: 0,  healBoss: 3, desc: 'Base dmg, Boss heals 3 HP' },
+          { name: 'Bone Shield',  icon: 'bone', atkMod: -1, armor: 5,    desc: 'Base - 1 dmg, +5 Armor' },
+          { name: 'Bone Shield',  icon: 'bone', atkMod: -1, armor: 5,    desc: 'Base - 1 dmg, +5 Armor' },
+          { name: 'Death Nova',   icon: 'skull', atkMod: 3,  aoe: true,   desc: 'Base + 3 dmg to ALL in room' },
+          { name: 'Death Nova',   icon: 'skull', atkMod: 3,  aoe: true,   desc: 'Base + 3 dmg to ALL in room' },
+          { name: 'Cursed Touch', icon: 'wound', atkMod: 0,  wound: 1,    desc: 'Base dmg + 1 Wound' },
+          { name: 'Cursed Touch', icon: 'wound', atkMod: 0,  wound: 1,    desc: 'Base dmg + 1 Wound' }
         ])
       },
       {
-        floor: 2, name: 'Obsidian Golem', icon: '🌋', hp: 28, atk: 5, bountyGold: 6,
+        floor: 2, name: 'Obsidian Golem', icon: 'golem', hp: 28, atk: 5, bountyGold: 6,
         treasure: 'crown_of_the_abyss',
         makeDeck: () => shuffle([
-          { name: 'Quake Slam',    icon: '☄️', atkMod: 2,  aoe: true, desc: 'Base + 2 dmg to ALL in room' },
-          { name: 'Quake Slam',    icon: '☄️', atkMod: 2,  aoe: true, desc: 'Base + 2 dmg to ALL in room' },
-          { name: 'Magma Plating', icon: '🛡️', atkMod: -1, armor: 6,  desc: 'Base - 1 dmg, +6 Armor' },
-          { name: 'Magma Plating', icon: '🛡️', atkMod: -1, armor: 6,  desc: 'Base - 1 dmg, +6 Armor' },
-          { name: 'Crushing Grip', icon: '✊', atkMod: 3,             desc: 'Base + 3 heavy damage' },
-          { name: 'Crushing Grip', icon: '✊', atkMod: 3,             desc: 'Base + 3 heavy damage' },
-          { name: 'Shatter Earth', icon: '🪨', atkMod: 0,  wound: 1,  desc: 'Base dmg + 1 Wound' },
-          { name: 'Shatter Earth', icon: '🪨', atkMod: 0,  wound: 1,  desc: 'Base dmg + 1 Wound' }
+          { name: 'Quake Slam',    icon: 'comet', atkMod: 2,  aoe: true, desc: 'Base + 2 dmg to ALL in room' },
+          { name: 'Quake Slam',    icon: 'comet', atkMod: 2,  aoe: true, desc: 'Base + 2 dmg to ALL in room' },
+          { name: 'Magma Plating', icon: 'block', atkMod: -1, armor: 6,  desc: 'Base - 1 dmg, +6 Armor' },
+          { name: 'Magma Plating', icon: 'block', atkMod: -1, armor: 6,  desc: 'Base - 1 dmg, +6 Armor' },
+          { name: 'Crushing Grip', icon: 'fist', atkMod: 3,             desc: 'Base + 3 heavy damage' },
+          { name: 'Crushing Grip', icon: 'fist', atkMod: 3,             desc: 'Base + 3 heavy damage' },
+          { name: 'Shatter Earth', icon: 'rock', atkMod: 0,  wound: 1,  desc: 'Base dmg + 1 Wound' },
+          { name: 'Shatter Earth', icon: 'rock', atkMod: 0,  wound: 1,  desc: 'Base dmg + 1 Wound' }
         ])
       },
       {
-        floor: 3, name: 'Abyssal Dragon', icon: '🐉', hp: 36, atk: 6, bountyGold: 8,
+        floor: 3, name: 'Abyssal Dragon', icon: 'dragon', hp: 36, atk: 6, bountyGold: 8,
         treasure: 'astral_blade',
         makeDeck: () => shuffle([
-          { name: 'Hellfire Breath', icon: '🔥', atkMod: 3, aoe: true, wound: 1, desc: 'Base + 3 dmg to ALL + Wound' },
-          { name: 'Hellfire Breath', icon: '🔥', atkMod: 3, aoe: true, wound: 1, desc: 'Base + 3 dmg to ALL + Wound' },
-          { name: 'Dragon Scales',   icon: '🛡️', atkMod: 0, armor: 6,            desc: 'Base dmg, +6 Armor' },
-          { name: 'Dragon Scales',   icon: '🛡️', atkMod: 0, armor: 6,            desc: 'Base dmg, +6 Armor' },
-          { name: 'Tail Sweep',      icon: '🌪️', atkMod: 2, aoe: true,           desc: 'Base + 2 dmg to ALL in room' },
-          { name: 'Tail Sweep',      icon: '🌪️', atkMod: 2, aoe: true,           desc: 'Base + 2 dmg to ALL in room' },
-          { name: 'Devour',          icon: '🩸', atkMod: 2, healBoss: 4,         desc: 'Base + 2 dmg, Boss heals 4' },
-          { name: 'Devour',          icon: '🩸', atkMod: 2, healBoss: 4,         desc: 'Base + 2 dmg, Boss heals 4' }
+          { name: 'Hellfire Breath', icon: 'fire', atkMod: 3, aoe: true, wound: 1, desc: 'Base + 3 dmg to ALL + Wound' },
+          { name: 'Hellfire Breath', icon: 'fire', atkMod: 3, aoe: true, wound: 1, desc: 'Base + 3 dmg to ALL + Wound' },
+          { name: 'Dragon Scales',   icon: 'block', atkMod: 0, armor: 6,            desc: 'Base dmg, +6 Armor' },
+          { name: 'Dragon Scales',   icon: 'block', atkMod: 0, armor: 6,            desc: 'Base dmg, +6 Armor' },
+          { name: 'Tail Sweep',      icon: 'whirl', atkMod: 2, aoe: true,           desc: 'Base + 2 dmg to ALL in room' },
+          { name: 'Tail Sweep',      icon: 'whirl', atkMod: 2, aoe: true,           desc: 'Base + 2 dmg to ALL in room' },
+          { name: 'Devour',          icon: 'wound', atkMod: 2, healBoss: 4,         desc: 'Base + 2 dmg, Boss heals 4' },
+          { name: 'Devour',          icon: 'wound', atkMod: 2, healBoss: 4,         desc: 'Base + 2 dmg, Boss heals 4' }
         ])
       }
     ];
 
     const TRAPS = [
-      { name: 'Spike Pit',    icon: '🕳️', dmg: 3, wound: 0, desc: '3 damage unless evaded (1 Step or 3 Block).' },
-      { name: 'Poison Darts', icon: '🎯', dmg: 2, wound: 1, desc: '2 damage & 1 Wound unless evaded (1 Step or 3 Block).' },
-      { name: 'Cursed Rune',  icon: '🔯', dmg: 2, wound: 1, desc: '2 damage & 1 Wound unless evaded (1 Step or 3 Block).' }
+      { name: 'Spike Pit',    icon: 'pit', dmg: 3, wound: 0, desc: '3 damage unless evaded (1 Step or 3 Block).' },
+      { name: 'Poison Darts', icon: 'range', dmg: 2, wound: 1, desc: '2 damage & 1 Wound unless evaded (1 Step or 3 Block).' },
+      { name: 'Cursed Rune',  icon: 'rune', dmg: 2, wound: 1, desc: '2 damage & 1 Wound unless evaded (1 Step or 3 Block).' }
     ];
 
     const SHRINES = [
-      { id: 'fountain', name: 'Healing Fountain', icon: '⛲', desc: 'Restore +5 HP.' },
-      { id: 'forge',    name: 'Ancient Forge',    icon: '🔥', desc: 'Permanently Trash 1 card from hand or discard.' },
-      { id: 'scry',     name: 'Scrying Pool',     icon: '🔮', desc: 'Reveal all orthogonally adjacent tiles.' },
-      { id: 'cache',    name: 'Hidden Cache',     icon: '💰', desc: 'Gain +3 Gold immediately.' },
-      { id: 'altar',    name: 'Mystic Altar',     icon: '⛩️', desc: 'Claim 1 free card from the Store!' }
+      { id: 'fountain', name: 'Healing Fountain', icon: 'fountain', desc: 'Restore +5 HP.' },
+      { id: 'forge',    name: 'Ancient Forge',    icon: 'fire', desc: 'Permanently Trash 1 card from hand or discard.' },
+      { id: 'scry',     name: 'Scrying Pool',     icon: 'orb', desc: 'Reveal all orthogonally adjacent tiles.' },
+      { id: 'cache',    name: 'Hidden Cache',     icon: 'loot', desc: 'Gain +3 Gold immediately.' },
+      { id: 'altar',    name: 'Mystic Altar',     icon: 'altar', desc: 'Claim 1 free card from the Store!' }
     ];
 
     /* =======================================================================
@@ -840,15 +1556,30 @@
     /* =======================================================================
      * 4. SETUP SCREEN LOGIC
      * ======================================================================= */
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
     function renderSetup() {
-      document.querySelectorAll('.count-btn').forEach(btn => {
-        const c = parseInt(btn.dataset.count, 10);
-        if (c === setupState.playerCount) {
-          btn.className = 'count-btn py-2.5 rounded-xl border border-gold-400 bg-gold-500/20 text-gold-300 text-sm font-bold transition shadow-md';
-        } else {
-          btn.className = 'count-btn py-2.5 rounded-xl border border-obsidian-600 bg-obsidian-800/70 text-slate-300 hover:border-slate-500 text-sm font-bold transition';
-        }
-      });
+      const PARTY = [
+        { n: 1, label: 'Solo',  tip: 'One hero. Enemies at normal strength.' },
+        { n: 2, label: 'Duo',   tip: 'Two heroes take turns on this screen. Creatures have 1.5× health and the boss has 2×.' },
+        { n: 3, label: 'Trio',  tip: 'Three heroes take turns on this screen. Creatures have 2× health and the boss has 3×.' },
+        { n: 4, label: 'Squad', tip: 'Four heroes take turns on this screen. Creatures have 2.5× health and the boss has 4×.' }
+      ];
+      document.getElementById('player-count-buttons').innerHTML = PARTY.map(({ n, label, tip }) => {
+        const active = n === setupState.playerCount;
+        return `
+          <button onclick="setPlayerCount(${n})" data-tip="${tip}" aria-label="${n} player${n > 1 ? 's' : ''}. ${tip}"
+            class="tip count-btn flex flex-col items-center justify-center gap-2.5 py-5 rounded-2xl border transition ${
+              active
+                ? 'border-gold-400 bg-gold-500/15 text-gold-300 shadow-[0_0_18px_rgba(232,185,84,0.18)]'
+                : 'border-obsidian-600 bg-obsidian-800/50 text-slate-500 hover:text-slate-300 hover:border-slate-500'
+            }">
+            <span class="flex items-center gap-1">${Array.from({ length: n }, () => svg(24, ICONS.hero, 'ico w-4 h-4')).join('')}</span>
+            <span class="text-sm font-semibold tracking-wide ${active ? 'text-gold-200' : ''}">${label}</span>
+          </button>`;
+      }).join('');
 
       const list = document.getElementById('player-setup-list');
       list.innerHTML = '';
@@ -856,18 +1587,18 @@
       for (let i = 0; i < setupState.playerCount; i++) {
         const cfg = setupState.configs[i];
         const row = document.createElement('div');
-        row.className = 'p-3.5 rounded-xl bg-obsidian-800/80 border border-obsidian-700 flex flex-col sm:flex-row sm:items-center gap-3 justify-between';
+        row.className = 'px-4 py-4 rounded-2xl bg-obsidian-800/50 border border-obsidian-700 flex flex-col sm:flex-row sm:items-center gap-4 justify-between';
 
         const classButtons = Object.values(CLASSES).map(cls => {
           const active = cfg.classId === cls.id;
           return `
-            <button onclick="setPlayerClass(${i}, '${cls.id}')"
-              class="px-3 py-2 rounded-lg border text-xs font-bold flex items-center gap-1.5 transition ${
+            <button onclick="setPlayerClass(${i}, '${cls.id}')" data-tip="${cls.maxHp} HP. ${cls.tip}"
+              class="tip px-3.5 py-2 rounded-lg border text-xs font-bold flex items-center gap-1.5 transition ${
                 active
                   ? 'border-gold-400 bg-gold-500/20 text-white shadow'
                   : 'border-obsidian-600 bg-obsidian-900/70 text-slate-400 hover:text-slate-200 hover:border-slate-500'
               }">
-              <span>${cls.icon}</span><span>${cls.name}</span>
+              <span class="${cls.color}">${svg(24, EMBLEMS[cls.symbol])}</span><span>${cls.name}</span>
             </button>
           `;
         }).join('');
@@ -875,7 +1606,7 @@
         row.innerHTML = `
           <div class="flex items-center gap-2.5">
             <span class="w-7 h-7 rounded-full bg-obsidian-950 border border-gold-500/40 flex items-center justify-center text-xs font-bold text-gold-300">P${i + 1}</span>
-            <input type="text" value="${cfg.name}" maxlength="16"
+            <input type="text" value="${escapeHtml(cfg.name)}" maxlength="16"
               onchange="setupState.configs[${i}].name = this.value.trim() || 'Player ${i + 1}'"
               class="bg-obsidian-950 border border-obsidian-600 focus:border-gold-400 outline-none rounded-lg px-2.5 py-1.5 text-sm text-white w-36" />
           </div>
@@ -919,7 +1650,7 @@
       ];
       return {
         id: index,
-        name: cfg.name || `Player ${index + 1}`,
+        name: escapeHtml(cfg.name || `Player ${index + 1}`),
         classId: cls.id,
         className: cls.name,
         symbol: cls.symbol,
@@ -1097,7 +1828,7 @@
       document.getElementById('setup-screen').classList.add('hidden');
       document.getElementById('game-screen').classList.remove('hidden');
 
-      addLog(`⚔️ Entered Floor 1! Find and defeat the ${BOSS_TEMPLATES[0].name} in Rows 4–5.`, 'text-gold-300 font-semibold');
+      addLog(`${gi('power')} Entered Floor 1! Find and defeat the ${BOSS_TEMPLATES[0].name} in Rows 4–5.`, 'text-gold-300 font-semibold');
       beginPlayerTurn(true);
     }
 
@@ -1132,9 +1863,9 @@
 
       G.selectedTile = { row: p.row, col: p.col };
       if (!isFirstTurn) {
-        addLog(`--- ${p.icon} ${p.name}'s Turn (Turn ${G.turnNumber}) ---`, 'text-sky-300 font-semibold');
+        addLog(`--- ${gi(p.icon)} ${p.name}'s Turn (Turn ${G.turnNumber}) ---`, 'text-sky-300 font-semibold');
         if (G.players.length > 1) {
-          showToast(`${p.icon} ${p.name}'s Turn!`, 'gold');
+          showToast(`${gi(p.icon)} ${p.name}'s Turn!`, 'gold');
         }
       }
       renderAll();
@@ -1224,8 +1955,8 @@
             card.comboTriggered = true;
             triggeredAny = true;
             const symInfo = SYMBOLS[card.combo.symbol];
-            addLog(`⚡ COMBO! ${card.name} [${card.combo.req}×${symInfo.icon}] → ${card.combo.text}`, 'text-gold-300 font-semibold');
-            showToast(`⚡ ${card.name} Combo!`, 'gold');
+            addLog(`${gi('bolt')} COMBO! ${card.name} [${card.combo.req}×${gi(symInfo.icon)}] → ${card.combo.text}`, 'text-gold-300 font-semibold');
+            showToast(`${gi('bolt')} ${card.name} Combo!`, 'gold');
             applyEffect(player, card.combo.effect, `${card.name} Combo`, true);
           }
         }
@@ -1251,16 +1982,16 @@
         const allies = G.players.filter(o => o.id !== player.id && !o.downed && o.row === player.row && o.col === player.col);
         if (allies.length > 0) {
           allies.forEach(a => { a.block += eff.allyBlock; });
-          addLog(`🛡️ ${sourceName} grants +${eff.allyBlock} Block to allies on tile!`, 'text-blue-300');
+          addLog(`${gi('block')} ${sourceName} grants +${eff.allyBlock} Block to allies on tile!`, 'text-blue-300');
         } else {
           player.block += 2;
-          addLog(`🛡️ ${sourceName} (Solo bonus) grants +2 extra Block!`, 'text-blue-300');
+          addLog(`${gi('block')} ${sourceName} (Solo bonus) grants +2 extra Block!`, 'text-blue-300');
         }
       }
 
       if (eff.allDraw) {
         G.players.forEach(pl => { if (!pl.downed) drawCards(pl, eff.allDraw); });
-        addLog(`☀️ All players draw ${eff.allDraw} card!`, 'text-amber-300');
+        addLog(`${gi('sun')} All players draw ${eff.allDraw} card!`, 'text-amber-300');
       }
 
       if (eff.heal) {
@@ -1296,19 +2027,19 @@
         t.hp = Math.min(t.maxHp, t.hp + amount);
         if (t.downed && t.hp > 0) {
           t.downed = false;
-          addLog(`✨ ${t.name} was revived with ${t.hp} HP!`, 'text-emerald-300 font-bold');
+          addLog(`${gi('star')} ${t.name} was revived with ${t.hp} HP!`, 'text-emerald-300 font-bold');
         }
         Sound.play('heal');
-        addLog(`💚 ${t.name} healed +${t.hp - prev} HP (${t.hp}/${t.maxHp}).`, 'text-emerald-300');
+        addLog(`${gi('heal')} ${t.name} healed +${t.hp - prev} HP (${t.hp}/${t.maxHp}).`, 'text-emerald-300');
       } else {
         // Multiplayer heal target choice
         openModal(
-          `☀️ Heal Target (+${amount} HP)`,
+          `${gi('sun')} Heal Target (+${amount} HP)`,
           `<p class="text-slate-300 mb-3">Choose a hero within 1 tile to heal for <strong>+${amount} HP</strong>:</p>
            <div class="grid grid-cols-1 gap-2">
              ${targets.map(t => `
                <button onclick="applyHealTarget(${t.id}, ${amount})" class="p-3 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-emerald-500/40 flex items-center justify-between text-left transition">
-                 <span class="font-bold text-white">${t.icon} ${t.name} ${t.downed ? '<span class="text-red-400 text-xs">(DOWNED - Revive!)</span>' : ''}</span>
+                 <span class="font-bold text-white">${gi(t.icon)} ${t.name} ${t.downed ? '<span class="text-red-400 text-xs">(DOWNED - Revive!)</span>' : ''}</span>
                  <span class="text-emerald-300 font-bold">${t.hp} / ${t.maxHp} HP</span>
                </button>
              `).join('')}
@@ -1326,10 +2057,10 @@
         t.hp = Math.min(t.maxHp, t.hp + amount);
         if (t.downed && t.hp > 0) {
           t.downed = false;
-          addLog(`✨ ${t.name} was revived!`, 'text-emerald-300 font-bold');
+          addLog(`${gi('star')} ${t.name} was revived!`, 'text-emerald-300 font-bold');
         }
         Sound.play('heal');
-        addLog(`💚 ${t.name} healed +${t.hp - prev} HP (${t.hp}/${t.maxHp}).`, 'text-emerald-300');
+        addLog(`${gi('heal')} ${t.name} healed +${t.hp - prev} HP (${t.hp}/${t.maxHp}).`, 'text-emerald-300');
       }
       closeModal();
       renderAll();
@@ -1351,7 +2082,7 @@
       if (!free) p.gold -= card.cost;
       p.discard.push(card);
       Sound.play('buy');
-      addLog(`🛒 ${p.name} ${free ? 'claimed FREE' : `bought (${card.cost}G)`} ${card.name} → Discard.`, 'text-gold-300');
+      addLog(`${gi('gold')} ${p.name} ${free ? 'claimed FREE' : `bought (${card.cost}G)`} ${card.name} → Discard.`, 'text-gold-300');
 
       // Refill store slot
       if (G.storeDeck.length > 0) {
@@ -1406,20 +2137,26 @@
         setTimeout(() => { tile.justFlipped = false; }, 350);
 
         if (tile.type === 'creature') {
-          addLog(`👹 Revealed ${tile.enemy.name} (${tile.enemy.hp} HP, ${tile.enemy.baseAtk} Atk)! Combat begins!`, 'text-rose-300 font-semibold');
+          addLog(`${gi('orc')} Revealed ${tile.enemy.name} (${tile.enemy.hp} HP, ${tile.enemy.baseAtk} Atk)! Combat begins!`, 'text-rose-300 font-semibold');
         } else if (tile.type === 'boss') {
-          addLog(`🔥 FLOOR BOSS FOUND: ${tile.enemy.name} (${tile.enemy.hp} HP, ${tile.enemy.baseAtk} Atk)!`, 'text-red-400 font-bold');
-          showToast(`🔥 BOSS: ${tile.enemy.name}!`, 'red');
+          addLog(`${gi('fire')} FLOOR BOSS FOUND: ${tile.enemy.name} (${tile.enemy.hp} HP, ${tile.enemy.baseAtk} Atk)!`, 'text-red-400 font-bold');
+          showToast(`${gi('fire')} BOSS: ${tile.enemy.name}!`, 'red');
         } else if (tile.type === 'trap') {
-          addLog(`⚠️ Sprung a ${tile.trap.name}!`, 'text-amber-400 font-semibold');
+          addLog(`${gi('warning')} Sprung a ${tile.trap.name}!`, 'text-amber-400 font-semibold');
           renderAll();
           openTrapModal(p, tile);
           return;
         } else if (tile.type === 'shrine') {
-          addLog(`✨ Discovered ${tile.shrine.name}!`, 'text-emerald-300 font-semibold');
+          addLog(`${gi('star')} Discovered ${tile.shrine.name}!`, 'text-emerald-300 font-semibold');
         } else if (tile.type === 'safe') {
-          addLog(`🕯️ Found a Safe Passage (End turn here to Heal +2 HP).`, 'text-slate-300');
+          addLog(`${gi('candle')} Found a Safe Passage (End turn here to Heal +2 HP).`, 'text-slate-300');
         }
+      } else if (tile.type === 'trap' && !tile.triggered) {
+        // Revealed from afar (Scrying Pool) but never sprung: walking in still sets it off.
+        addLog(`${gi('warning')} Stepped onto the ${tile.trap.name}!`, 'text-amber-400 font-semibold');
+        renderAll();
+        openTrapModal(p, tile);
+        return;
       }
       renderAll();
     }
@@ -1429,20 +2166,20 @@
       const canStep = player.steps >= 1;
       const canBlock = player.block >= 3;
       openModal(
-        `⚠️ Trap Sprung: ${trap.icon} ${trap.name}`,
+        `${gi('warning')} Trap Sprung: ${gi(trap.icon)} ${trap.name}`,
         `<p class="text-slate-200 mb-3">${trap.desc}</p>
          <div class="grid grid-cols-1 gap-2">
            <button onclick="resolveTrap(${tile.row}, ${tile.col}, 'step')" ${canStep ? '' : 'disabled'}
              class="p-3 rounded-xl border text-left transition ${canStep ? 'bg-emerald-950/60 border-emerald-500/50 hover:bg-emerald-900/60 text-emerald-200' : 'bg-obsidian-800 border-obsidian-700 text-slate-500 cursor-not-allowed'}">
-             <strong>👣 Evade with 1 Step</strong> <span class="text-xs block text-slate-400">You have ${player.steps} Step(s)</span>
+             <strong>${gi('step')} Evade with 1 Step</strong> <span class="text-xs block text-slate-400">You have ${player.steps} Step(s)</span>
            </button>
            <button onclick="resolveTrap(${tile.row}, ${tile.col}, 'block')" ${canBlock ? '' : 'disabled'}
              class="p-3 rounded-xl border text-left transition ${canBlock ? 'bg-sky-950/60 border-sky-500/50 hover:bg-sky-900/60 text-sky-200' : 'bg-obsidian-800 border-obsidian-700 text-slate-500 cursor-not-allowed'}">
-             <strong>🛡️ Brace with 3 Block</strong> <span class="text-xs block text-slate-400">You have ${player.block} Block</span>
+             <strong>${gi('block')} Brace with 3 Block</strong> <span class="text-xs block text-slate-400">You have ${player.block} Block</span>
            </button>
            <button onclick="resolveTrap(${tile.row}, ${tile.col}, 'hit')"
              class="p-3 rounded-xl bg-red-950/60 border border-red-500/50 hover:bg-red-900/60 text-red-200 text-left transition">
-             <strong>🩸 Suffer the Trap</strong> <span class="text-xs block text-red-300/80">Take ${trap.dmg} damage${trap.wound ? ' + 1 Wound' : ''}</span>
+             <strong>${gi('wound')} Suffer the Trap</strong> <span class="text-xs block text-red-300/80">Take ${trap.dmg} damage${trap.wound ? ' + 1 Wound' : ''}</span>
            </button>
          </div>`,
         '',
@@ -1456,15 +2193,15 @@
       tile.triggered = true;
       if (mode === 'step' && p.steps >= 1) {
         p.steps -= 1;
-        addLog(`👣 ${p.name} nimbly evaded ${tile.trap.name} (-1 Step).`, 'text-emerald-300');
+        addLog(`${gi('step')} ${p.name} nimbly evaded ${tile.trap.name} (-1 Step).`, 'text-emerald-300');
       } else if (mode === 'block' && p.block >= 3) {
         p.block -= 3;
-        addLog(`🛡️ ${p.name} blocked ${tile.trap.name} (-3 Block).`, 'text-sky-300');
+        addLog(`${gi('block')} ${p.name} blocked ${tile.trap.name} (-3 Block).`, 'text-sky-300');
       } else {
         dealDamageToPlayer(p, tile.trap.dmg, tile.trap.name);
         if (tile.trap.wound) {
           p.discard.push(createCardInstance('wound'));
-          addLog(`🩸 ${p.name} gained a Wound card in Discard!`, 'text-red-400');
+          addLog(`${gi('wound')} ${p.name} gained a Wound card in Discard!`, 'text-red-400');
         }
       }
       closeModal();
@@ -1489,7 +2226,7 @@
         handleHealEffect(p, 5, s.name);
       } else if (s.id === 'cache') {
         p.gold += 3;
-        addLog(`💰 ${p.name} looted Hidden Cache (+3G).`, 'text-amber-300');
+        addLog(`${gi('loot')} ${p.name} looted Hidden Cache (+3G).`, 'text-amber-300');
       } else if (s.id === 'scry') {
         let count = 0;
         const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
@@ -1501,7 +2238,7 @@
             count++;
           }
         });
-        addLog(`🔮 Scrying Pool revealed ${count} adjacent tile(s)!`, 'text-purple-300');
+        addLog(`${gi('orb')} Scrying Pool revealed ${count} adjacent tile(s)!`, 'text-purple-300');
       } else if (s.id === 'forge') {
         openTrashModal(p, false, 'Ancient Forge');
       } else if (s.id === 'altar') {
@@ -1561,7 +2298,7 @@
       Sound.play('hit');
 
       addLog(
-        `⚔️ ${p.name} struck ${enemy.name} for ${dmgToSpend}P${armorBlocked ? ` (${armorBlocked} absorbed by Armor)` : ''} → ${enemy.hp}/${enemy.maxHp} HP.`,
+        `${gi('power')} ${p.name} struck ${enemy.name} for ${dmgToSpend}P${armorBlocked ? ` (${armorBlocked} absorbed by Armor)` : ''} → ${enemy.hp}/${enemy.maxHp} HP.`,
         'text-rose-300'
       );
 
@@ -1590,7 +2327,7 @@
       if (enemy.bountyDraw) drawCards(killer, enemy.bountyDraw);
 
       addLog(
-        `🏆 ${enemy.name} DEFEATED! Bounty: +${enemy.bountyGold}G${enemy.bountyDraw ? `, Draw ${enemy.bountyDraw}` : ''}.`,
+        `${gi('trophy')} ${enemy.name} DEFEATED! Bounty: +${enemy.bountyGold}G${enemy.bountyDraw ? `, Draw ${enemy.bountyDraw}` : ''}.`,
         'text-gold-300 font-bold'
       );
 
@@ -1604,13 +2341,13 @@
           pl.deck = shuffle(pl.deck);
         });
 
-        addLog(`🌟 BOSS TREASURE: Every hero shuffled "${tDef.name}" (Wild Symbol) into their deck!`, 'text-amber-300 font-bold');
+        addLog(`${gi('wild')} BOSS TREASURE: Every hero shuffled "${tDef.name}" (Wild Symbol) into their deck!`, 'text-amber-300 font-bold');
 
         if (G.floor === 3 && !G.victoryAchieved) {
           G.victoryAchieved = true;
           openVictoryModal(tDef);
         } else {
-          showToast(`🏆 Floor ${G.floor} Boss Slain! Treasure gained!`, 'gold');
+          showToast(`${gi('trophy')} Floor ${G.floor} Boss Slain! Treasure gained!`, 'gold');
         }
       }
     }
@@ -1630,7 +2367,7 @@
           enemy.attackDeck = enemy.makeDeck();
           enemy.baseAtk += 1;
           enemy.enrageCount += 1;
-          addLog(`🔥 ${enemy.name} ENRAGES! Attack deck reshuffled & Base Attack is now ${enemy.baseAtk}!`, 'text-red-400 font-bold');
+          addLog(`${gi('fire')} ${enemy.name} ENRAGES! Attack deck reshuffled & Base Attack is now ${enemy.baseAtk}!`, 'text-red-400 font-bold');
         }
         atkCard = enemy.attackDeck.pop();
       } else {
@@ -1660,7 +2397,7 @@
         dmgSummary.push(`${t.name}: -${dealt} HP`);
         if (atkCard.wound) {
           t.discard.push(createCardInstance('wound'));
-          addLog(`🩸 ${t.name} received a Wound from ${atkCard.name}!`, 'text-red-400');
+          addLog(`${gi('wound')} ${t.name} received a Wound from ${atkCard.name}!`, 'text-red-400');
         }
       });
 
@@ -1672,7 +2409,7 @@
         summary: dmgSummary.join(' | ')
       };
 
-      addLog(`💢 ${enemy.name} flipped [${atkCard.name}] (${rawDmg} dmg — ${atkCard.desc}).`, 'text-red-300 font-semibold');
+      addLog(`${gi('burst')} ${enemy.name} flipped [${atkCard.name}] (${rawDmg} dmg — ${atkCard.desc}).`, 'text-red-300 font-semibold');
     }
 
     function dealDamageToPlayer(target, amount, source) {
@@ -1694,7 +2431,7 @@
           const kBlk = Math.min(knightAlly.block, rem);
           knightAlly.block -= kBlk;
           rem -= kBlk;
-          addLog(`🛡️ ${knightAlly.name} intercepted ${kBlk} damage for ${target.name}!`, 'text-blue-300');
+          addLog(`${gi('block')} ${knightAlly.name} intercepted ${kBlk} damage for ${target.name}!`, 'text-blue-300');
         }
       }
 
@@ -1703,7 +2440,7 @@
         Sound.play('hurt');
         if (target.hp === 0) {
           target.downed = true;
-          addLog(`💀 ${target.name} was knocked out by ${source}!`, 'text-red-500 font-bold');
+          addLog(`${gi('skull')} ${target.name} was knocked out by ${source}!`, 'text-red-500 font-bold');
         }
       }
       return rem;
@@ -1718,7 +2455,7 @@
       if (curTile.type === 'safe' && p.hp < p.maxHp) {
         const prev = p.hp;
         p.hp = Math.min(p.maxHp, p.hp + 2);
-        addLog(`🕯️ ${p.name} rested in the Safe Passage (+${p.hp - prev} HP).`, 'text-emerald-300');
+        addLog(`${gi('candle')} ${p.name} rested in the Safe Passage (+${p.hp - prev} HP).`, 'text-emerald-300');
       }
 
       // Enemy Phase
@@ -1782,14 +2519,29 @@
 
       G.selectedTile = { row: 0, col: 2 };
       Sound.play('victory');
-      addLog(`⬇️ Descended to Floor ${G.floor}! Party healed +4 HP. New 5×5 dungeon dealt.`, 'text-gold-300 font-bold');
+      addLog(`${gi('stairs')} Descended to Floor ${G.floor}! Party healed +4 HP. New 5×5 dungeon dealt.`, 'text-gold-300 font-bold');
       renderAll();
     }
 
     /* =======================================================================
      * 11. MODALS (Torch, Trash, Discard, Free Store, Piles, Rules, Endings)
      * ======================================================================= */
-    function openModal(title, bodyHtml, footerHtml = '', closeable = true) {
+    // Several effects can ask for a choice at once (a Torch plus a combo that trashes,
+    // or a heal target plus a Wound purge). Later requests wait their turn instead of
+    // replacing the one on screen.
+    const modalQueue = [];
+    function modalIsOpen() {
+      return !document.getElementById('modal-overlay').classList.contains('hidden');
+    }
+    function openModal(title, bodyHtml, footerHtml = '', closeable = true, opts = {}) {
+      if (modalIsOpen() && !opts.force) {
+        modalQueue.push([title, bodyHtml, footerHtml, closeable, opts]);
+        return;
+      }
+      showModalNow(title, bodyHtml, footerHtml, closeable, opts);
+    }
+    function showModalNow(title, bodyHtml, footerHtml, closeable, opts = {}) {
+      document.getElementById('modal-box').classList.toggle('modal-wide', !!opts.wide);
       document.getElementById('modal-title').innerHTML = title;
       document.getElementById('modal-body').innerHTML = bodyHtml;
       document.getElementById('modal-footer').innerHTML = footerHtml;
@@ -1799,19 +2551,23 @@
 
     function closeModal() {
       document.getElementById('modal-overlay').classList.add('hidden');
+      if (modalQueue.length) {
+        const next = modalQueue.shift();
+        showModalNow(...next);
+      }
     }
 
     function openTorchChoiceModal(player) {
       openModal(
-        '🔥 Torch — Choose Effect',
+        gi('fire') + ' Torch — Choose Effect',
         `<p class="text-slate-300 mb-3">How will you use your Torch?</p>
          <div class="grid grid-cols-2 gap-3">
            <button onclick="resolveTorch('power')" class="p-4 rounded-xl bg-rose-950/60 border border-rose-500/50 hover:bg-rose-900/60 text-center transition">
-             <div class="text-2xl mb-1">⚔️</div>
+             <div class="text-3xl mb-1 text-rose-300 flex justify-center">${svg(24, ICONS.power)}</div>
              <div class="font-bold text-rose-200">+1 Power</div>
            </button>
            <button onclick="resolveTorch('step')" class="p-4 rounded-xl bg-emerald-950/60 border border-emerald-500/50 hover:bg-emerald-900/60 text-center transition">
-             <div class="text-2xl mb-1">👣</div>
+             <div class="text-3xl mb-1 text-emerald-300 flex justify-center">${svg(24, ICONS.step)}</div>
              <div class="font-bold text-emerald-200">+1 Step</div>
            </button>
          </div>`,
@@ -1844,24 +2600,15 @@
         return;
       }
 
-      const cardsHtml = candidates.map(item => {
-        const sym = SYMBOLS[item.card.symbol];
-        return `
-          <button onclick="confirmTrash('${item.card.uid}', '${item.zone}')"
-            class="p-2.5 rounded-xl border ${sym.cls} text-left hover:brightness-125 transition flex items-center justify-between gap-2">
-            <div>
-              <div class="font-bold text-xs text-white">${sym.icon} ${item.card.name}</div>
-              <div class="text-[11px] text-slate-400">${item.card.baseText}</div>
-            </div>
-            <span class="text-[10px] uppercase px-1.5 py-0.5 rounded bg-black/50 text-slate-300">${item.zone}</span>
-          </button>
-        `;
-      }).join('');
+      const cardsHtml = candidates.map(item => renderCard(item.card, {
+        size: 'sm', extraClass: 'pc-pick', zone: item.zone,
+        onclick: `confirmTrash('${item.card.uid}', '${item.zone}')`
+      })).join('');
 
       openModal(
-        `🔥 ${sourceName} — Trash a Card`,
+        `${gi('fire')} ${sourceName} — Trash a Card`,
         `<p class="text-slate-300 text-xs mb-2">Permanently remove a ${woundsOnly ? 'Wound' : 'card'} from your deck to make draws stronger:</p>
-         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${cardsHtml}</div>`,
+         <div class="flex flex-wrap gap-3 justify-center">${cardsHtml}</div>`,
         `<button onclick="closeModal()" class="fantasy-btn-secondary px-4 py-1.5 rounded-lg text-xs">Skip</button>`,
         true
       );
@@ -1873,7 +2620,7 @@
       const idx = arr.findIndex(c => c.uid === uid);
       if (idx !== -1) {
         const [removed] = arr.splice(idx, 1);
-        addLog(`🔥 ${p.name} trashed ${removed.name} from ${zone}.`, 'text-orange-300');
+        addLog(`${gi('fire')} ${p.name} trashed ${removed.name} from ${zone}.`, 'text-orange-300');
       }
       closeModal();
       renderAll();
@@ -1881,21 +2628,14 @@
 
     function openDiscardModal(player, count, sourceName) {
       if (player.hand.length === 0) return;
-      const cardsHtml = player.hand.map(c => {
-        const sym = SYMBOLS[c.symbol];
-        return `
-          <button onclick="confirmDiscard('${c.uid}')"
-            class="p-2.5 rounded-xl border ${sym.cls} text-left hover:brightness-125 transition">
-            <div class="font-bold text-xs text-white">${sym.icon} ${c.name}</div>
-            <div class="text-[11px] text-slate-400">${c.baseText}</div>
-          </button>
-        `;
-      }).join('');
+      const cardsHtml = player.hand.map(c => renderCard(c, {
+        size: 'sm', extraClass: 'pc-pick', onclick: `confirmDiscard('${c.uid}')`
+      })).join('');
 
       openModal(
-        `✨ ${sourceName} — Discard 1 Card`,
+        `${gi('star')} ${sourceName} — Discard 1 Card`,
         `<p class="text-slate-300 text-xs mb-2">Choose a card from your hand to discard:</p>
-         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${cardsHtml}</div>`,
+         <div class="flex flex-wrap gap-3 justify-center">${cardsHtml}</div>`,
         '',
         false
       );
@@ -1914,26 +2654,17 @@
     }
 
     function openFreeStoreModal() {
-      const cardsHtml = G.storeRow.map((c, idx) => {
-        const sym = SYMBOLS[c.symbol];
-        return `
-          <button onclick="claimFreeStore(${idx})"
-            class="p-3 rounded-xl border ${sym.cls} text-left hover:brightness-125 transition">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-xs text-white">${sym.icon} ${c.name}</span>
-              <span class="text-[11px] text-gold-300 font-bold">FREE (Worth ${c.cost}G)</span>
-            </div>
-            <div class="text-[11px] text-slate-300 mt-1">${c.baseText}</div>
-            ${c.combo ? `<div class="text-[11px] text-gold-300 mt-0.5">[${c.combo.req}×${SYMBOLS[c.combo.symbol].icon}]: ${c.combo.text}</div>` : ''}
-          </button>
-        `;
-      }).join('');
+      const cardsHtml = G.storeRow.map((c, idx) => renderCard(c, {
+        size: 'sm', extraClass: 'pc-pick', ribbon: 'Free', onclick: `claimFreeStore(${idx})`
+      })).join('');
 
       openModal(
-        '⛩️ Mystic Altar — Claim Free Store Card',
-        `<div class="grid grid-cols-1 gap-2">${cardsHtml}</div>`,
+        gi('altar') + ' Mystic Altar — Claim Free Store Card',
+        `<p class="text-slate-300 text-xs mb-2">Choose any card from the Store. It goes to your Discard pile at no cost.</p>
+         <div class="flex flex-wrap gap-3 justify-center">${cardsHtml}</div>`,
         `<button onclick="closeModal()" class="fantasy-btn-secondary px-4 py-1.5 rounded-lg text-xs">Cancel</button>`,
-        true
+        true,
+        { wide: true }
       );
     }
 
@@ -1949,32 +2680,21 @@
         : [...p.discard].reverse();
 
       const title = which === 'deck'
-        ? `🃏 ${p.name}'s Draw Deck (${p.deck.length}) — Sorted Alphabetically`
-        : `♻️ ${p.name}'s Discard Pile (${p.discard.length})`;
+        ? `${gi('draw')} ${p.name}'s Draw Deck (${p.deck.length}) — Sorted Alphabetically`
+        : `${gi('discard')} ${p.name}'s Discard Pile (${p.discard.length})`;
 
       const body = list.length === 0
         ? `<p class="text-slate-400 italic">This pile is empty.</p>`
-        : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            ${list.map(c => {
-              const sym = SYMBOLS[c.symbol];
-              return `
-                <div class="p-2.5 rounded-xl border ${sym.cls}">
-                  <div class="font-bold text-xs text-white flex items-center justify-between">
-                    <span>${sym.icon} ${c.name}</span>
-                  </div>
-                  <div class="text-[11px] text-slate-300 mt-0.5">${c.baseText}</div>
-                  ${c.combo ? `<div class="text-[10px] text-gold-300 mt-0.5">[${c.combo.req}×${SYMBOLS[c.combo.symbol].icon}]: ${c.combo.text}</div>` : ''}
-                </div>
-              `;
-            }).join('')}
+        : `<div class="flex flex-wrap gap-3 justify-center">
+            ${list.map(c => renderCard(c, { size: 'sm' })).join('')}
           </div>`;
 
-      openModal(title, body, `<button onclick="closeModal()" class="fantasy-btn-secondary px-4 py-1.5 rounded-lg text-xs">Close</button>`, true);
+      openModal(title, body, `<button onclick="closeModal()" class="fantasy-btn-secondary px-4 py-1.5 rounded-lg text-xs">Close</button>`, true, { wide: true });
     }
 
     function openRulesModal() {
       openModal(
-        '📜 How to Play — Delve & Deck',
+        gi('scroll') + ' How to Play — Delve & Deck',
         `<div class="space-y-3 text-xs sm:text-sm leading-relaxed text-slate-300">
           <div>
             <h4 class="font-serif font-bold text-gold-300 mb-1">1. Deck-Building & Snowballing</h4>
@@ -1982,11 +2702,11 @@
           </div>
           <div>
             <h4 class="font-serif font-bold text-gold-300 mb-1">2. Symbol Combos & Retroactive Triggers</h4>
-            <p>Class cards carry a symbol (🛡️ Shield, 🗡️ Dagger, ☀️ Sun, ✨ Star). Having 1 or 2 <em>other</em> matching symbols in play triggers <strong>[1×] Combo</strong> or <strong>[2×] Mastery</strong> bonuses—even retroactively if you play the matching symbol later in the same turn! <strong>Boss Treasures</strong> have a 🌟 <strong>Wild</strong> symbol that counts as all 4 classes.</p>
+            <p>Class cards carry a symbol (${gi('block')} Shield, ${gi('dagger')} Dagger, ${gi('sun')} Sun, ${gi('star')} Star). Having 1 or 2 <em>other</em> matching symbols in play triggers <strong>[1×] Combo</strong> or <strong>[2×] Mastery</strong> bonuses—even retroactively if you play the matching symbol later in the same turn! <strong>Boss Treasures</strong> have a ${gi('wild')} <strong>Wild</strong> symbol that counts as all 4 classes.</p>
           </div>
           <div>
             <h4 class="font-serif font-bold text-gold-300 mb-1">3. The 5×5 Dungeon & Combat</h4>
-            <p>Click any highlighted adjacent tile to spend 1 Step and explore. The <strong>Floor Boss</strong> always hides in <strong>Rows 4–5</strong>. Spend Power to damage enemies on your tile (or adjacent revealed enemies with 🎯 Ranged Power). If an enemy survives on your tile when you click <strong>End Turn</strong>, it flips a card from its <strong>Attack Deck</strong>!</p>
+            <p>Click any highlighted adjacent tile to spend 1 Step and explore. The <strong>Floor Boss</strong> always hides in <strong>Rows 4–5</strong>. Spend Power to damage enemies on your tile (or adjacent revealed enemies with ${gi('range')} Ranged Power). If an enemy survives on your tile when you click <strong>End Turn</strong>, it flips a card from its <strong>Attack Deck</strong>!</p>
           </div>
           <div>
             <h4 class="font-serif font-bold text-gold-300 mb-1">4. Multiplayer Synergy</h4>
@@ -2000,9 +2720,9 @@
 
     function openVictoryModal(treasure) {
       openModal(
-        '🏆 DUNGEON CONQUERED!',
+        gi('trophy') + ' DUNGEON CONQUERED!',
         `<div class="text-center space-y-3 py-2">
-          <div class="text-5xl">🐉⚔️👑</div>
+          <div class="text-5xl text-gold-300 flex justify-center gap-3">${gi('dragon')}${gi('power')}${gi('crown')}</div>
           <h4 class="font-serif text-xl font-bold text-gold-300">You defeated the Abyssal Dragon!</h4>
           <p class="text-slate-300">Cleared all 3 Dungeon Floors in <strong>${G.turnNumber} turns</strong> and claimed <strong>${treasure.name}</strong>.</p>
           <p class="text-xs text-slate-400">You can keep delving into Endless Floor 4+ or start a fresh expedition.</p>
@@ -2015,18 +2735,20 @@
 
     function openGameOverModal() {
       openModal(
-        '💀 EXPEDITION FALLEN',
+        gi('skull') + ' EXPEDITION FALLEN',
         `<div class="text-center space-y-3 py-2">
-          <div class="text-5xl">🕯️💀</div>
+          <div class="text-5xl text-red-400 flex justify-center gap-3">${gi('candle')}${gi('skull')}</div>
           <h4 class="font-serif text-xl font-bold text-red-400">The Darkness Claims Your Party</h4>
           <p class="text-slate-300">Reached <strong>Floor ${G.floor}</strong> (Turn ${G.turnNumber}).</p>
         </div>`,
         `<button onclick="resetToSetup()" class="fantasy-btn px-6 py-2 rounded-xl text-xs font-bold">Try Again</button>`,
-        false
+        false,
+        { force: true }
       );
     }
 
     function resetToSetup() {
+      modalQueue.length = 0;
       closeModal();
       document.getElementById('game-screen').classList.add('hidden');
       document.getElementById('setup-screen').classList.remove('hidden');
@@ -2049,7 +2771,7 @@
         ? 'bg-red-950/95 border-red-500 text-red-200'
         : 'bg-obsidian-900/95 border-gold-400 text-gold-300';
       el.className = `px-4 py-2 rounded-xl border text-xs font-bold shadow-2xl ${cls} transition-all duration-300`;
-      el.textContent = msg;
+      el.innerHTML = msg;
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
@@ -2072,8 +2794,8 @@
     function renderHUD() {
       const p = activePlayer();
       document.getElementById('hud-floor').textContent = G.floor;
-      document.getElementById('hud-player-icon').textContent = p.icon;
-      document.getElementById('hud-player-name').textContent = p.name;
+      document.getElementById('hud-player-icon').innerHTML = `<span class="${CLASSES[p.classId].color}">${svg(24, EMBLEMS[p.symbol], 'ico w-6 h-6')}</span>`;
+      document.getElementById('hud-player-name').innerHTML = p.name;
       document.getElementById('hud-player-class').textContent = p.className;
 
       const hpPct = Math.max(0, Math.round((p.hp / p.maxHp) * 100));
@@ -2091,7 +2813,7 @@
       const rangedBadge = document.getElementById('res-ranged-badge');
       if (p.rangedPower > 0) {
         rangedBadge.classList.remove('hidden');
-        rangedBadge.textContent = `🎯${p.rangedPower}`;
+        rangedBadge.innerHTML = `${svg(24, ICONS.range)} ${p.rangedPower}`;
       } else {
         rangedBadge.classList.add('hidden');
       }
@@ -2104,7 +2826,7 @@
       const descBtn = document.getElementById('btn-descend');
       if (G.bossDefeated) {
         descBtn.classList.remove('hidden');
-        descBtn.textContent = `⬇️ Descend to Floor ${G.floor + 1}`;
+        descBtn.innerHTML = `${gi('stairs')} Descend to Floor ${G.floor + 1}`;
       } else {
         descBtn.classList.add('hidden');
       }
@@ -2120,7 +2842,7 @@
       });
       const symHtml = Object.entries(symCounts)
         .filter(([, cnt]) => cnt > 0)
-        .map(([k, cnt]) => `<span class="px-1.5 py-0.5 rounded-md border text-[11px] font-bold ${SYMBOLS[k].badge}">${SYMBOLS[k].icon}×${cnt}</span>`)
+        .map(([k, cnt]) => `<span class="px-1.5 py-0.5 rounded-md border text-[11px] font-bold inline-flex items-center gap-1 ${SYMBOLS[k].badge}">${svg(24, EMBLEMS[k])}×${cnt}</span>`)
         .join('');
       document.getElementById('hud-symbols').innerHTML = symHtml;
 
@@ -2128,13 +2850,13 @@
       const bTile = G.grid[G.bossCoords.row][G.bossCoords.col];
       const bStatus = document.getElementById('dungeon-boss-status');
       if (G.bossDefeated) {
-        bStatus.textContent = '🏆 Boss Defeated — Stairs Open!';
+        bStatus.innerHTML = gi('trophy') + ' Boss Defeated — Stairs Open!';
         bStatus.className = 'text-[11px] px-2 py-0.5 rounded-full bg-gold-500/20 border border-gold-400 text-gold-300 font-semibold';
       } else if (bTile.revealed) {
-        bStatus.textContent = `🔥 Boss Found: ${bTile.enemy.name} (${bTile.enemy.hp} HP)`;
+        bStatus.innerHTML = `${gi('fire')} Boss Found: ${bTile.enemy.name} (${bTile.enemy.hp} HP)`;
         bStatus.className = 'text-[11px] px-2 py-0.5 rounded-full bg-red-950/80 border border-red-500/60 text-red-300 font-semibold';
       } else {
-        bStatus.textContent = 'Boss Lurks in Rows 4–5';
+        bStatus.innerHTML = 'Boss Lurks in Rows 4–5';
         bStatus.className = 'text-[11px] px-2 py-0.5 rounded-full bg-obsidian-800 border border-obsidian-600 text-slate-300';
       }
 
@@ -2148,10 +2870,10 @@
             <div class="px-2.5 py-1 rounded-lg border text-xs flex items-center gap-2 shrink-0 ${
               isCur ? 'bg-gold-500/15 border-gold-400 text-white' : 'bg-obsidian-900 border-obsidian-700 text-slate-400'
             } ${pl.downed ? 'opacity-50 line-through' : ''}">
-              <span>${pl.icon}</span>
+              <span>${gi(pl.icon)}</span>
               <span class="font-bold">${pl.name}</span>
-              <span class="text-rose-300">❤️${pl.hp}/${pl.maxHp}</span>
-              ${pl.block > 0 ? `<span class="text-sky-300">🛡️${pl.block}</span>` : ''}
+              <span class="text-rose-300">${gi('hp')}${pl.hp}/${pl.maxHp}</span>
+              ${pl.block > 0 ? `<span class="text-sky-300">${gi('block')}${pl.block}</span>` : ''}
             </div>
           `;
         }).join('');
@@ -2180,19 +2902,19 @@
           let contentHtml = '';
 
           if (!tile.revealed) {
-            bgCls = 'tile-hidden border-obsidian-700/80';
             const isBossZone = r >= 3;
+            bgCls = `tile-hidden ${isBossZone ? 'tile-deep' : ''} border-obsidian-700/80`;
             contentHtml = `
-              <div class="flex flex-col items-center justify-center h-full text-slate-500">
-                <span class="text-lg sm:text-xl opacity-60">${isBossZone ? '☠️' : '❓'}</span>
-                <span class="text-[9px] uppercase tracking-wider opacity-60 mt-0.5">${isBossZone ? 'Deep' : 'Unseen'}</span>
+              <div class="flex flex-col items-center justify-center h-full ${isBossZone ? 'text-red-400/70' : 'text-gold-400/60'}">
+                <span class="w-7 h-7 sm:w-9 sm:h-9 rounded-full grid place-items-center border ${isBossZone ? 'border-red-500/40 bg-red-950/50' : 'border-gold-500/40 bg-black/40'}">${svg(24, isBossZone ? EMBLEMS.wound : EMBLEMS.neutral, 'ico w-4 h-4 sm:w-5 sm:h-5')}</span>
+                <span class="text-[9px] uppercase tracking-[0.2em] mt-1 font-semibold">${isBossZone ? 'Deep' : 'Unseen'}</span>
               </div>
             `;
           } else if (tile.type === 'entrance') {
             bgCls = 'bg-gradient-to-br from-slate-800 to-obsidian-900 border-gold-500/40';
             contentHtml = `
               <div class="flex flex-col items-center justify-center h-full">
-                <span class="text-lg sm:text-xl">🚪</span>
+                <span class="text-gold-300">${gi('door', 'ico w-7 h-7 sm:w-9 sm:h-9')}</span>
                 <span class="text-[10px] font-bold text-gold-300 mt-0.5">Entrance</span>
               </div>
             `;
@@ -2200,7 +2922,7 @@
             bgCls = 'bg-gradient-to-br from-emerald-950/50 to-obsidian-900 border-emerald-700/40';
             contentHtml = `
               <div class="flex flex-col items-center justify-center h-full">
-                <span class="text-lg sm:text-xl">🕯️</span>
+                <span class="text-emerald-300">${gi('candle', 'ico w-7 h-7 sm:w-9 sm:h-9')}</span>
                 <span class="text-[10px] text-emerald-300 font-medium text-center leading-tight">Safe<br/>(+2 HP)</span>
               </div>
             `;
@@ -2210,7 +2932,7 @@
               : 'bg-amber-950/50 border-amber-600/60';
             contentHtml = `
               <div class="flex flex-col items-center justify-center h-full">
-                <span class="text-lg sm:text-xl">${tile.trap.icon}</span>
+                <span class="${tile.triggered ? 'text-slate-500' : 'text-amber-400'}">${gi(tile.trap.icon, 'ico w-7 h-7 sm:w-9 sm:h-9')}</span>
                 <span class="text-[9px] text-amber-300 font-semibold text-center leading-tight">${tile.trap.name}</span>
                 ${tile.triggered ? '<span class="text-[8px] text-slate-500 uppercase">Sprung</span>' : ''}
               </div>
@@ -2221,7 +2943,7 @@
               : 'bg-gradient-to-br from-teal-950/60 to-obsidian-900 border-teal-500/50';
             contentHtml = `
               <div class="flex flex-col items-center justify-center h-full">
-                <span class="text-lg sm:text-xl">${tile.shrine.icon}</span>
+                <span class="${tile.used ? 'text-slate-500' : 'text-teal-300'}">${gi(tile.shrine.icon, 'ico w-7 h-7 sm:w-9 sm:h-9')}</span>
                 <span class="text-[9px] text-teal-200 font-semibold text-center leading-tight px-0.5">${tile.shrine.name}</span>
                 ${tile.used ? '<span class="text-[8px] text-slate-500 uppercase">Used</span>' : '<span class="text-[8px] text-teal-400 uppercase font-bold">Active</span>'}
               </div>
@@ -2232,7 +2954,7 @@
               bgCls = 'bg-obsidian-900/60 border-obsidian-700/60 opacity-65';
               contentHtml = `
                 <div class="flex flex-col items-center justify-center h-full">
-                  <span class="text-base opacity-50">${e.icon}</span>
+                  <span class="text-slate-500">${gi(e.icon, 'ico w-6 h-6 sm:w-7 sm:h-7')}</span>
                   <span class="text-[9px] text-slate-400 font-semibold">Cleared</span>
                 </div>
               `;
@@ -2243,10 +2965,10 @@
               contentHtml = `
                 <div class="flex flex-col items-center justify-between h-full py-0.5">
                   <div class="w-full flex items-center justify-between px-1 text-[9px] font-bold">
-                    <span class="text-rose-300">❤️${e.hp}</span>
-                    ${e.armor > 0 ? `<span class="text-sky-300">🛡️${e.armor}</span>` : `<span class="text-amber-300">⚔️${e.baseAtk}</span>`}
+                    <span class="text-rose-300">${gi('hp')}${e.hp}</span>
+                    ${e.armor > 0 ? `<span class="text-sky-300">${gi('block')}${e.armor}</span>` : `<span class="text-amber-300">${gi('power')}${e.baseAtk}</span>`}
                   </div>
-                  <span class="text-lg sm:text-2xl leading-none">${e.icon}</span>
+                  <span class="${e.isBoss ? 'text-red-400' : 'text-rose-300'} drop-shadow-[0_0_8px_rgba(244,63,94,0.45)]">${gi(e.icon, e.isBoss ? 'ico w-9 h-9 sm:w-11 sm:h-11' : 'ico w-8 h-8 sm:w-10 sm:h-10')}</span>
                   <span class="text-[9px] font-bold ${e.isBoss ? 'text-red-300' : 'text-rose-200'} truncate w-full text-center px-0.5">${e.name}</span>
                 </div>
               `;
@@ -2258,8 +2980,8 @@
             ? `<div class="absolute bottom-1 right-1 flex -space-x-1">
                 ${playersHere.map(pl => `
                   <span title="${pl.name} (${pl.className})"
-                    class="w-5 h-5 sm:w-6 sm:h-6 rounded-full ${pl.tokenBg} border-2 ${pl.id === G.activeIdx ? 'border-gold-300 scale-110 z-10' : 'border-obsidian-950'} flex items-center justify-center text-[10px] sm:text-xs shadow-md">
-                    ${pl.icon}
+                    class="w-5 h-5 sm:w-6 sm:h-6 rounded-full ${pl.tokenBg} border-2 ${pl.id === G.activeIdx ? 'border-gold-300 scale-110 z-10' : 'border-obsidian-950'} flex items-center justify-center text-[10px] sm:text-xs text-white shadow-md">
+                    ${gi(pl.icon)}
                   </span>
                 `).join('')}
               </div>`
@@ -2290,7 +3012,7 @@
         panel.innerHTML = `
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="font-serif text-sm font-bold text-slate-300">❓ Unexplored Room (${row + 1}, ${col + 1})</h3>
+              <h3 class="font-serif text-sm font-bold text-slate-300">${gi('neutral')} Unexplored Room (${row + 1}, ${col + 1})</h3>
               <p class="text-xs text-slate-400 mt-1">${isAdj ? 'Spend 1 Step to enter and flip this tile.' : 'Move closer to explore this room.'}</p>
             </div>
             ${isAdj && p.steps > 0 ? `<button onclick="movePlayerTo(${row}, ${col})" class="fantasy-btn px-3 py-1.5 rounded-xl text-xs">Move Here (1S)</button>` : ''}
@@ -2310,21 +3032,21 @@
         panel.innerHTML = `
           <div class="flex items-start justify-between gap-2 mb-2">
             <div class="flex items-center gap-2.5">
-              <div class="w-11 h-11 rounded-xl ${e.isBoss ? 'bg-red-950 border-red-500' : 'bg-rose-950/70 border-rose-500/50'} border flex items-center justify-center text-2xl">${e.icon}</div>
+              <div class="w-11 h-11 rounded-xl ${e.isBoss ? 'bg-red-950 border-red-500' : 'bg-rose-950/70 border-rose-500/50'} border flex items-center justify-center ${e.isBoss ? 'text-red-300' : 'text-rose-300'}">${gi(e.icon, 'ico w-7 h-7')}</div>
               <div>
                 <div class="flex items-center gap-1.5">
                   <h3 class="font-serif text-sm font-bold ${e.isBoss ? 'text-red-300' : 'text-white'}">${e.name}</h3>
                   ${e.isBoss ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-red-600/30 border border-red-500/50 text-red-200 font-bold">BOSS</span>' : ''}
                 </div>
                 <div class="text-xs text-slate-400 flex items-center gap-2.5 mt-0.5">
-                  <span>⚔️ Base Atk: <strong class="text-amber-300">${e.baseAtk}</strong></span>
-                  <span>🛡️ Armor: <strong class="text-sky-300">${e.armor}</strong></span>
-                  <span>🃏 Deck: <strong class="text-slate-200">${deckRem}</strong></span>
+                  <span>${gi('power')} Base Atk: <strong class="text-amber-300">${e.baseAtk}</strong></span>
+                  <span>${gi('block')} Armor: <strong class="text-sky-300">${e.armor}</strong></span>
+                  <span>${gi('draw')} Deck: <strong class="text-slate-200">${deckRem}</strong></span>
                 </div>
               </div>
             </div>
             <div class="text-right text-[11px] text-amber-300">
-              Bounty:<br/><strong>+${e.bountyGold}G${e.bountyDraw ? ', Draw 1' : ''}${e.isBoss ? ' + 🌟' : ''}</strong>
+              Bounty:<br/><strong>+${e.bountyGold}G${e.bountyDraw ? ', Draw 1' : ''}${e.isBoss ? ' + ' + gi('wild') : ''}</strong>
             </div>
           </div>
 
@@ -2332,7 +3054,7 @@
           <div class="mb-3">
             <div class="flex justify-between text-xs mb-1">
               <span class="text-rose-300 font-bold">HP: ${e.hp} / ${e.maxHp}</span>
-              ${e.isBoss && e.enrageCount > 0 ? `<span class="text-red-400 font-bold">🔥 Enraged +${e.enrageCount}</span>` : ''}
+              ${e.isBoss && e.enrageCount > 0 ? `<span class="text-red-400 font-bold">${gi('fire')} Enraged +${e.enrageCount}</span>` : ''}
             </div>
             <div class="w-full h-2.5 bg-obsidian-950 rounded-full overflow-hidden border border-red-900/60">
               <div class="h-full bg-gradient-to-r from-red-600 to-rose-400 transition-all duration-300" style="width:${hpPct}%"></div>
@@ -2342,10 +3064,10 @@
           <div class="flex flex-wrap items-center gap-2">
             ${canMelee || canRanged ? `
               <button onclick="attackEnemyOnTile(${row}, ${col}, false)" class="fantasy-btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold">
-                ${canRanged ? '🎯' : '⚔️'} Strike (1P)
+                ${canRanged ? gi('range') : gi('power')} Strike (1P)
               </button>
               <button onclick="attackEnemyOnTile(${row}, ${col}, true)" class="fantasy-btn px-3.5 py-1.5 rounded-xl text-xs font-bold flex-1">
-                ${canRanged ? '🎯 Ranged Burst' : '⚔️ Unleash All Power'} (${availP}P)
+                ${canRanged ? gi('range') + ' Ranged Burst' : gi('power') + ' Unleash All Power'} (${availP}P)
               </button>
             ` : `
               <div class="text-xs text-slate-400 italic">
@@ -2361,7 +3083,7 @@
         panel.innerHTML = `
           <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
-              <span class="text-2xl">${tile.shrine.icon}</span>
+              <span class="text-teal-300">${gi(tile.shrine.icon, 'ico w-8 h-8')}</span>
               <div>
                 <h3 class="font-serif text-sm font-bold text-teal-200">${tile.shrine.name}</h3>
                 <p class="text-xs text-slate-400">${tile.shrine.desc}</p>
@@ -2377,10 +3099,10 @@
       }
 
       // Entrance, Safe, Cleared, or Sprung Trap
-      let title = '🚪 Dungeon Entrance', desc = 'Starting sanctum of this floor.';
-      if (tile.type === 'safe') { title = '🕯️ Safe Passage'; desc = 'A quiet corridor. Ending your turn here heals +2 HP.'; }
-      if (tile.type === 'trap') { title = `${tile.trap.icon} ${tile.trap.name}`; desc = 'This trap has already been sprung.'; }
-      if (tile.cleared) { title = `🏆 Cleared Room`; desc = `${tile.enemy.name} lies defeated here.`; }
+      let title = gi('door') + ' Dungeon Entrance', desc = 'Starting sanctum of this floor.';
+      if (tile.type === 'safe') { title = gi('candle') + ' Safe Passage'; desc = 'A quiet corridor. Ending your turn here heals +2 HP.'; }
+      if (tile.type === 'trap') { title = `${gi(tile.trap.icon)} ${tile.trap.name}`; desc = 'This trap has already been sprung.'; }
+      if (tile.cleared) { title = `${gi('trophy')} Cleared Room`; desc = `${tile.enemy.name} lies defeated here.`; }
 
       panel.innerHTML = `
         <div class="flex items-center justify-between">
@@ -2406,7 +3128,7 @@
           <div>
             <div class="text-[10px] uppercase tracking-wider text-red-400 font-bold">Enemy Attack Card Flipped</div>
             <div class="font-serif text-sm font-bold text-white mt-0.5">
-              ${a.enemyIcon} ${a.enemyName}: <span class="text-amber-300">${a.card.icon} ${a.card.name}</span>
+              ${gi(a.enemyIcon)} ${a.enemyName}: <span class="text-amber-300">${gi(a.card.icon)} ${a.card.name}</span>
             </div>
             <div class="text-xs text-red-200 mt-0.5">${a.card.desc} — <strong>${a.rawDmg} Raw Dmg</strong></div>
             <div class="text-[11px] text-slate-300 mt-0.5">${a.summary}</div>
@@ -2420,36 +3142,15 @@
       const p = activePlayer();
       document.getElementById('store-deck-count').textContent = G.storeDeck.length;
       const container = document.getElementById('store-grid');
-      container.innerHTML = '';
-
-      G.storeRow.forEach((card, idx) => {
-        const sym = SYMBOLS[card.symbol];
+      container.innerHTML = G.storeRow.map((card, idx) => {
         const canAfford = !G.gameOver && p.gold >= card.cost;
-        const btn = document.createElement('button');
-        btn.onclick = () => buyStoreCard(idx, false);
-        btn.className = `game-card store-card w-full text-left p-2 rounded-xl border ${sym.cls} ${
-          canAfford ? 'cursor-pointer' : 'opacity-65 card-disabled'
-        }`;
-
-        btn.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <div class="font-bold text-xs text-white flex items-center gap-1.5 truncate">
-              <span>${sym.icon}</span>
-              <span class="truncate">${card.name}</span>
-            </div>
-            <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold shrink-0 ${
-              canAfford ? 'bg-amber-500 text-obsidian-950' : 'bg-obsidian-950 text-amber-400/70 border border-amber-500/30'
-            }">🪙 ${card.cost}G</span>
-          </div>
-          <div class="text-[11px] text-slate-200 mt-1 leading-snug">${card.baseText}</div>
-          ${card.combo ? `
-            <div class="text-[10px] text-gold-300 mt-0.5 font-medium">
-              <span class="px-1 py-0.2 rounded bg-black/40 border border-gold-500/30 mr-1">${card.combo.req}×${SYMBOLS[card.combo.symbol].icon}</span>${card.combo.text}
-            </div>
-          ` : ''}
-        `;
-        container.appendChild(btn);
-      });
+        return `<div class="store-slot flex justify-center">${renderCard(card, {
+          onclick: `buyStoreCard(${idx}, false)`,
+          dim: !canAfford,
+          costState: canAfford ? '' : 'short',
+          title: canAfford ? `Buy ${card.name} for ${card.cost} Gold` : `Need ${card.cost} Gold`
+        })}</div>`;
+      }).join('');
     }
 
     function renderLog() {
@@ -2473,7 +3174,7 @@
           const sym = SYMBOLS[c.symbol];
           return `
             <span class="px-2 py-0.5 rounded-md border ${sym.badge} inline-flex items-center gap-1 shrink-0 font-medium">
-              <span>${sym.icon}</span><span>${c.name}</span>${c.comboTriggered ? '<span class="text-gold-300">⚡</span>' : ''}
+              ${svg(24, EMBLEMS[c.symbol] || EMBLEMS.neutral)}<span>${c.name}</span>${c.comboTriggered ? `<span class="text-gold-300">${gi('bolt')}</span>` : ''}
             </span>
           `;
         }).join('');
@@ -2485,8 +3186,6 @@
 
       // Player Hand
       const handEl = document.getElementById('hand-container');
-      handEl.innerHTML = '';
-
       if (p.hand.length === 0) {
         handEl.innerHTML = `
           <div class="w-full flex items-center justify-center text-xs text-slate-500 italic py-8">
@@ -2496,43 +3195,38 @@
         return;
       }
 
-      p.hand.forEach(card => {
-        const sym = SYMBOLS[card.symbol];
+      handEl.innerHTML = p.hand.map(card => {
         const comboReady = isCardComboReady(p, card);
-
-        const el = document.createElement('button');
-        el.onclick = () => playCard(card.uid);
-        el.className = `game-card hand-card w-[152px] sm:w-[164px] shrink-0 rounded-xl border-2 p-2.5 flex flex-col justify-between text-left ${sym.cls} ${
-          card.unplayable ? 'card-unplayable opacity-75 cursor-not-allowed' : 'cursor-pointer'
-        } ${comboReady ? 'combo-ready-glow border-gold-300' : ''}`;
-
-        el.innerHTML = `
-          <div>
-            <div class="flex items-center justify-between gap-1 mb-1">
-              <span class="text-sm">${sym.icon}</span>
-              ${card.isTreasure ? '<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-600/40 text-amber-200 border border-amber-400/50">Treasure</span>' : ''}
-              ${comboReady ? '<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-gold-400 text-obsidian-950">⚡ Ready</span>' : ''}
-            </div>
-            <div class="font-serif font-bold text-xs text-white leading-tight mb-1.5">${card.name}</div>
-            <div class="text-[11px] text-slate-200 leading-snug">${card.baseText}</div>
-          </div>
-
-          ${card.combo ? `
-            <div class="mt-2 pt-1.5 border-t border-white/10 text-[10px] leading-snug ${comboReady ? 'text-gold-300 font-semibold' : 'text-slate-400'}">
-              <span class="font-bold">[${card.combo.req}×${SYMBOLS[card.combo.symbol].icon}]</span> ${card.combo.text}
-            </div>
-          ` : `
-            <div class="mt-2 pt-1 border-t border-white/5 text-[9px] uppercase tracking-wider text-slate-500">
-              ${card.unplayable ? 'Curse / Dead Card' : (card.isTreasure ? 'Wild Symbol' : sym.name)}
-            </div>
-          `}
-        `;
-        handEl.appendChild(el);
-      });
+        return renderCard(card, {
+          onclick: card.unplayable ? `playCard('${card.uid}')` : `playCard('${card.uid}')`,
+          extraClass: 'pc-hand',
+          ready: comboReady,
+          ribbon: comboReady ? gi('bolt') + ' Combo ready' : (card.isTreasure ? 'Treasure' : ''),
+          title: card.unplayable ? 'Wounds cannot be played. Trash them with Smite, Radiant Ward or the Ancient Forge.' : `Play ${card.name}`
+        });
+      }).join('');
     }
 
     // Boot Setup Screen on load
+    function hydrateIcons(root = document) {
+      root.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = svg(24, ICONS[el.dataset.icon]); });
+      root.querySelectorAll('[data-emblem]').forEach(el => { el.innerHTML = svg(24, EMBLEMS[el.dataset.emblem]); });
+      root.querySelectorAll('[data-gi]').forEach(el => { el.outerHTML = gi(el.dataset.gi); });
+    }
+
+    function renderShowcase() {
+      const ids = ['bastion_mastery', 'master_assassin', 'astral_blade', 'solar_flare', 'meteor_storm'];
+      const angles = [-16, -8, 0, 8, 16];
+      const el = document.getElementById('setup-showcase');
+      el.innerHTML = ids.map((id, i) => `
+        <div class="absolute" style="transform: translateX(${(i - 2) * 118}px) translateY(${Math.abs(i - 2) * 12}px) rotate(${angles[i]}deg); z-index:${i === 2 ? 5 : 4 - Math.abs(i - 2)}">
+          ${renderCard(CARD_DB[id], { size: 'sm', extraClass: 'pc-pick' })}
+        </div>`).join('');
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
+      hydrateIcons();
+      renderShowcase();
       renderSetup();
     });
   </script>
